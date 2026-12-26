@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>iPhone Clean Restore Skills — 通用分類版 Agent Skills 與回復清單</title>
+  <meta name="description" content="不還原全機備份、乾淨重灌 iOS 的通用分類版 Agent Skills。涵蓋加密冷備份檢查、6 大應用程式儲存分類、USB FileSharing 安全轉移、回復清單生成與 iphone-control 半自動輔助回復。" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230066CC'/><rect x='10' y='6' width='12' height='20' rx='3' fill='none' stroke='%23ffffff' stroke-width='2.2'/><line x1='14' y1='22.5' x2='18' y2='22.5' stroke='%23ffffff' stroke-width='2' stroke-linecap='round'/></svg>" />
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f6f6f3;
+      --bg-elev: #ffffff;
+      --bg-subtle: #efefea;
+      --text: #17171a;
+      --text-muted: #55555f;
+      --text-faint: #777782;
+      --border: #e3e3dc;
+      --border-strong: #cfcfc5;
+      --accent: #0066cc;
+      --accent-soft: #e8f1fb;
+      --accent-text: #0050a3;
+      --ok-bg: #e7f6ee;
+      --ok-text: #116b3f;
+      --ok-border: #bfe4ce;
+      --warn-bg: #fef4e2;
+      --warn-text: #925600;
+      --warn-border: #f3d7a3;
+      --danger-bg: #fdecec;
+      --danger-text: #9f1d20;
+      --danger-border: #f3c2c3;
+      --code-bg: #14161b;
+      --code-text: #eef1f6;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 14px rgba(0, 0, 0, 0.03);
+      --radius: 16px;
+      --max: 1120px;
+      --nav-h: 64px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #0f1013;
+        --bg-elev: #17191e;
+        --bg-subtle: #1f2229;
+        --text: #f1f2f5;
+        --text-muted: #a6abb7;
+        --text-faint: #7b818f;
+        --border: #2a2e38;
+        --border-strong: #3a404e;
+        --accent: #4c9aff;
+        --accent-soft: #17273d;
+        --accent-text: #85bcff;
+        --ok-bg: #13281e;
+        --ok-text: #6ee0a5;
+        --ok-border: #234935;
+        --warn-bg: #2c2210;
+        --warn-text: #f6c468;
+        --warn-border: #4d3b19;
+        --danger-bg: #2e1517;
+        --danger-text: #ff9498;
+        --danger-border: #522428;
+        --code-bg: #0b0c0f;
+        --code-text: #edf0f5;
+        --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 24px rgba(0, 0, 0, 0.28);
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #0f1013;
+      --bg-elev: #17191e;
+      --bg-subtle: #1f2229;
+      --text: #f1f2f5;
+      --text-muted: #a6abb7;
+      --text-faint: #7b818f;
+      --border: #2a2e38;
+      --border-strong: #3a404e;
+      --accent: #4c9aff;
+      --accent-soft: #17273d;
+      --accent-text: #85bcff;
+      --ok-bg: #13281e;
+      --ok-text: #6ee0a5;
+      --ok-border: #234935;
+      --warn-bg: #2c2210;
+      --warn-text: #f6c468;
+      --warn-border: #4d3b19;
+      --danger-bg: #2e1517;
+      --danger-text: #ff9498;
+      --danger-border: #522428;
+      --code-bg: #0b0c0f;
+      --code-text: #edf0f5;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 24px rgba(0, 0, 0, 0.28);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: calc(var(--nav-h) + 20px); }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang TC", "PingFang SC", "Hiragino Sans", "Noto Sans TC", "Noto Sans JP", "Microsoft JhengHei", sans-serif;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+
+    .container { width: 100%; max-width: var(--max); margin: 0 auto; padding: 0 24px; }
+
+    /* Navigation */
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      height: var(--nav-h);
+      background: color-mix(in srgb, var(--bg) 84%, transparent);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner { display: flex; align-items: center; justify-content: space-between; height: 100%; gap: 14px; }
+    .brand {
+      display: flex; align-items: center; gap: 10px;
+      color: var(--text); font-weight: 650; letter-spacing: -0.02em; font-size: 0.96rem; white-space: nowrap;
+    }
+    .brand:hover { text-decoration: none; }
+    .brand-icon {
+      width: 28px; height: 28px; border-radius: 8px; background: var(--accent);
+      color: #fff; display: grid; place-items: center; flex-shrink: 0;
+    }
+    .nav-links { display: flex; align-items: center; gap: 18px; font-size: 0.87rem; color: var(--text-muted); }
+    .nav-links a { color: var(--text-muted); font-weight: 500; white-space: nowrap; }
+    .nav-links a:hover { color: var(--text); text-decoration: none; }
+    .nav-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .pill-version {
+      display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px;
+      border-radius: 999px; background: var(--accent-soft); color: var(--accent-text);
+      font-size: 0.77rem; font-weight: 600; white-space: nowrap;
+    }
+    .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+    .lang-select {
+      height: 34px; padding: 0 8px; border-radius: 9px;
+      border: 1px solid var(--border); background: var(--bg-elev); color: var(--text);
+      font-size: 0.8rem; font-weight: 600; cursor: pointer;
+    }
+    .lang-select:hover { border-color: var(--border-strong); }
+    .icon-btn {
+      width: 34px; height: 34px; border-radius: 9px; border: 1px solid var(--border);
+      background: var(--bg-elev); color: var(--text); display: grid; place-items: center; cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .icon-btn:hover { border-color: var(--border-strong); background: var(--bg-subtle); }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 11px 18px; border-radius: 11px; font-size: 0.92rem; font-weight: 600;
+      border: 1px solid transparent; cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+      text-decoration: none;
+    }
+    .btn:hover { text-decoration: none; transform: translateY(-1px); }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { filter: brightness(0.95); }
+    .btn-secondary { background: var(--bg-elev); color: var(--text); border-color: var(--border-strong); }
+    .btn-secondary:hover { background: var(--bg-subtle); }
+    .btn-sm { padding: 7px 12px; font-size: 0.82rem; border-radius: 8px; }
+
+    /* Hero */
+    .hero { padding: 72px 0 56px; border-bottom: 1px solid var(--border); }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px; font-size: 0.82rem; font-weight: 600;
+      color: var(--accent-text); background: var(--accent-soft); padding: 5px 12px; border-radius: 999px; margin-bottom: 20px;
+    }
+    h1 { margin: 0 0 18px; font-size: clamp(2.1rem, 4.4vw, 3.2rem); line-height: 1.16; letter-spacing: -0.03em; max-width: 20ch; }
+    .hero-sub { margin: 0 0 30px; font-size: 1.07rem; color: var(--text-muted); max-width: 64ch; }
+    .hero-cta { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 36px; }
+    .hero-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; max-width: 780px; }
+    .stat-card { background: var(--bg-elev); border: 1px solid var(--border); border-radius: 13px; padding: 16px 18px; box-shadow: var(--shadow-sm); }
+    .stat-val { font-size: 1.26rem; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 2px; }
+    .stat-label { font-size: 0.82rem; color: var(--text-muted); }
+
+    /* Sections */
+    section { padding: 64px 0; border-bottom: 1px solid var(--border); }
+    section:last-of-type { border-bottom: none; }
+    .sec-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 30px; }
+    .sec-kicker { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent-text); font-weight: 700; margin-bottom: 6px; }
+    h2 { margin: 0; font-size: clamp(1.5rem, 2.8vw, 2rem); letter-spacing: -0.025em; line-height: 1.25; }
+    .sec-desc { margin: 8px 0 0; color: var(--text-muted); font-size: 0.96rem; max-width: 66ch; }
+
+    /* Filter Tabs */
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tab {
+      padding: 7px 14px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--bg-elev); color: var(--text-muted); font-size: 0.83rem; font-weight: 600; cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab:hover { border-color: var(--border-strong); color: var(--text); }
+    .tab.active { background: var(--text); color: var(--bg); border-color: var(--text); }
+
+    /* Cards & Grid */
+    .skills-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .card {
+      background: var(--bg-elev); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 22px; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; gap: 12px;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+    .card:hover { border-color: var(--border-strong); transform: translateY(-2px); }
+    .card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .badge { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px; font-size: 0.74rem; font-weight: 650; border: 1px solid transparent; white-space: nowrap; }
+    .badge-accent { background: var(--accent-soft); color: var(--accent-text); }
+    .badge-ok { background: var(--ok-bg); color: var(--ok-text); border-color: var(--ok-border); }
+    .badge-warn { background: var(--warn-bg); color: var(--warn-text); border-color: var(--warn-border); }
+    .badge-danger { background: var(--danger-bg); color: var(--danger-text); border-color: var(--danger-border); }
+    .badge-neutral { background: var(--bg-subtle); color: var(--text-muted); border-color: var(--border); }
+    .card-id { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 0.8rem; color: var(--text-faint); }
+    .card h3 { margin: 0; font-size: 1.06rem; letter-spacing: -0.015em; line-height: 1.35; }
+    .card p { margin: 0; font-size: 0.89rem; color: var(--text-muted); flex: 1; }
+    .card-footer {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding-top: 10px; border-top: 1px solid var(--border); font-size: 0.82rem; font-weight: 600;
+    }
+    .card-footer code { font-size: 0.76rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* Stepper */
+    .stepper { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; margin-bottom: 18px; }
+    .step-btn {
+      text-align: left; padding: 14px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--bg-elev); color: var(--text); cursor: pointer; transition: all 0.15s ease;
+    }
+    .step-btn:hover { border-color: var(--border-strong); }
+    .step-btn.active { border-color: var(--accent); background: var(--accent-soft); }
+    .step-num { font-size: 0.72rem; font-weight: 700; color: var(--accent-text); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px; }
+    .step-title { font-size: 0.88rem; font-weight: 650; line-height: 1.3; }
+    .step-panel { background: var(--bg-elev); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px 26px; box-shadow: var(--shadow-sm); }
+    .step-panel-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 24px; align-items: start; }
+    .step-panel h3 { margin: 0 0 8px; font-size: 1.15rem; }
+    .step-panel p { margin: 0; color: var(--text-muted); font-size: 0.93rem; }
+    .check-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 9px; }
+    .check-list li { display: flex; gap: 10px; font-size: 0.89rem; align-items: flex-start; }
+    .check-mark {
+      width: 18px; height: 18px; border-radius: 50%; background: var(--accent-soft); color: var(--accent-text);
+      display: grid; place-items: center; font-size: 0.7rem; font-weight: 800; flex-shrink: 0; margin-top: 2px;
+    }
+
+    /* 6-Category Classifier */
+    .cat-layout { display: grid; grid-template-columns: 330px 1fr; gap: 18px; align-items: start; }
+    .cat-list { display: grid; gap: 8px; }
+    .cat-btn {
+      width: 100%; text-align: left; padding: 13px 15px; border-radius: 12px;
+      border: 1px solid var(--border); background: var(--bg-elev); color: var(--text);
+      cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      font-size: 0.89rem; font-weight: 600; transition: all 0.15s ease;
+    }
+    .cat-btn:hover { border-color: var(--border-strong); }
+    .cat-btn.active { border-color: var(--accent); background: var(--accent-soft); }
+    .cat-detail { background: var(--bg-elev); border: 1px solid var(--border); border-radius: var(--radius); padding: 26px; box-shadow: var(--shadow-sm); }
+    .cat-detail h3 { margin: 8px 0 12px; font-size: 1.25rem; }
+    .detail-block { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border); }
+    .detail-label { font-size: 0.76rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-faint); margin-bottom: 6px; }
+
+    /* Safety Tiers */
+    .tiers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .tier-card { background: var(--bg-elev); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; box-shadow: var(--shadow-sm); }
+    .tier-card.ok { border-top: 3px solid #16a34a; }
+    .tier-card.warn { border-top: 3px solid #d97706; }
+    .tier-card.danger { border-top: 3px solid #dc2626; }
+    .tier-card h3 { margin: 10px 0 12px; font-size: 1.05rem; }
+    .tier-card ul { margin: 0; padding-left: 18px; color: var(--text-muted); font-size: 0.89rem; display: grid; gap: 7px; }
+
+    /* Code Blocks */
+    .snippets { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .snippet { background: var(--bg-elev); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; }
+    .snippet-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--border); font-size: 0.85rem; font-weight: 650; }
+    .snippet pre { margin: 0; padding: 16px; background: var(--code-bg); color: var(--code-text); font-size: 0.8rem; line-height: 1.6; overflow-x: auto; flex: 1; }
+    .copy-btn { padding: 4px 10px; border-radius: 7px; border: 1px solid var(--border-strong); background: var(--bg-subtle); color: var(--text); font-size: 0.76rem; font-weight: 600; cursor: pointer; white-space: nowrap; }
+    .copy-btn:hover { background: var(--accent-soft); color: var(--accent-text); border-color: var(--accent); }
+
+    /* Version Card */
+    .version-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 16px; }
+    .meta-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    .meta-table th, .meta-table td { text-align: left; padding: 10px 0; border-bottom: 1px solid var(--border); vertical-align: top; }
+    .meta-table tr:last-child th, .meta-table tr:last-child td { border-bottom: none; }
+    .meta-table th { color: var(--text-muted); font-weight: 500; width: 38%; padding-right: 12px; }
+    .meta-table td { font-weight: 600; }
+
+    /* Footer */
+    footer { padding: 36px 0 48px; border-top: 1px solid var(--border); color: var(--text-muted); font-size: 0.86rem; }
+    .footer-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 18px; }
+    .footer-links a { color: var(--text-muted); }
+    .footer-links a:hover { color: var(--text); }
+
+    @media (max-width: 1024px) {
+      .nav-links { display: none; }
+      .skills-grid, .tiers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .stepper { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .step-panel-grid, .cat-layout, .version-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .hero { padding: 48px 0 40px; }
+      section { padding: 48px 0; }
+      .skills-grid, .tiers, .snippets, .hero-stats { grid-template-columns: 1fr; }
+      .stepper { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .pill-version { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <div class="container nav-inner">
+      <a class="brand" href="#top">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="6" y="2" width="12" height="20" rx="3"></rect>
+            <line x1="10" y1="18" x2="14" y2="18"></line>
+          </svg>
+        </span>
+        <span>iPhone Clean Restore Skills</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#workflow" data-i18n="nav.workflow"></a>
+        <a href="#skills" data-i18n="nav.skills"></a>
+        <a href="#classifier" data-i18n="nav.classifier"></a>
+        <a href="#restore" data-i18n="nav.restore"></a>
+        <a href="#quickstart" data-i18n="nav.quickstart"></a>
+        <a href="#version" data-i18n="nav.version"></a>
+      </nav>
+      <div class="nav-actions">
+        <span class="pill-version" id="nav-version"><span class="dot"></span>iOS 27.3.1</span>
+        <select class="lang-select" id="lang-select" aria-label="Language switcher">
+          <option value="zh-Hant">繁體中文</option>
+          <option value="zh-Hans">简体中文</option>
+          <option value="en">English</option>
+          <option value="ja">日本語</option>
+        </select>
+        <button class="icon-btn" id="theme-toggle" type="button" aria-label="Toggle theme" title="Toggle theme">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
+          </svg>
+        </button>
+        <a class="btn btn-secondary btn-sm" href="https://github.com/solver-peterson/iphone-clean-restore-checklist" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <div class="hero">
+      <div class="container">
+        <div class="eyebrow" data-i18n="hero.eyebrow"></div>
+        <h1 data-i18n="hero.title"></h1>
+        <p class="hero-sub" data-i18n-html="hero.sub"></p>
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="#skills" data-i18n="hero.ctaPrimary"></a>
+          <a class="btn btn-secondary" href="#quickstart" data-i18n="hero.ctaSecondary"></a>
+          <a class="btn btn-secondary" href="https://github.com/solver-peterson/iphone-clean-restore-checklist/blob/main/CHECKLIST.md" target="_blank" rel="noopener" data-i18n="hero.ctaChecklist"></a>
+        </div>
+        <div class="hero-stats">
+          <div class="stat-card">
+            <div class="stat-val" data-i18n="stats.s1v"></div>
+            <div class="stat-label" data-i18n="stats.s1l"></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-val" data-i18n="stats.s2v"></div>
+            <div class="stat-label" data-i18n="stats.s2l"></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-val" id="hero-ios">iOS 27.3.1</div>
+            <div class="stat-label" id="hero-ios-sub"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <section id="workflow">
+      <div class="container">
+        <div class="sec-head">
+          <div>
+            <div class="sec-kicker">End-to-End Workflow</div>
+            <h2 data-i18n="workflow.title"></h2>
+            <p class="sec-desc" data-i18n="workflow.desc"></p>
+          </div>
+        </div>
+        <div class="stepper" id="stepper" role="tablist" aria-label="Workflow stages"></div>
+        <div class="step-panel" id="step-panel" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section id="skills">
+      <div class="container">
+        <div class="sec-head">
+          <div>
+            <div class="sec-kicker">Modular Architecture</div>
+            <h2 data-i18n="skills.title"></h2>
+            <p class="sec-desc" data-i18n="skills.desc"></p>
+          </div>
+          <div class="tabs" id="skill-tabs" role="tablist" aria-label="Filter skills"></div>
+        </div>
+        <div class="skills-grid" id="skills-grid"></div>
+      </div>
+    </section>
+
+    <section id="classifier">
+      <div class="container">
+        <div class="sec-head">
+          <div>
+            <div class="sec-kicker">Core Classification Engine</div>
+            <h2 data-i18n="classifier.title"></h2>
+            <p class="sec-desc" data-i18n="classifier.desc"></p>
+          </div>
+        </div>
+        <div class="cat-layout">
+          <div class="cat-list" id="cat-list" role="tablist" aria-label="Storage categories"></div>
+          <div class="cat-detail" id="cat-detail" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="restore">
+      <div class="container">
+        <div class="sec-head">
+          <div>
+            <div class="sec-kicker">Restore Manifest &amp; Automation Guardrails</div>
+            <h2 data-i18n-html="restore.title"></h2>
+            <p class="sec-desc" data-i18n-html="restore.desc"></p>
+          </div>
+          <a class="btn btn-secondary btn-sm" href="https://github.com/solver-peterson/iphone-clean-restore-checklist/blob/main/skills/iphone-guided-restore/RESTORE-MANIFEST.template.md" target="_blank" rel="noopener" data-i18n="restore.templateBtn"></a>
+        </div>
+        <div class="tiers" id="tiers"></div>
+      </div>
+    </section>
+
+    <section id="quickstart">
+      <div class="container">
+        <div class="sec-head">
+          <div>
+            <div class="sec-kicker">Quick Start</div>
+            <h2 data-i18n="quickstart.title"></h2>
+            <p class="sec-desc" data-i18n="quickstart.desc"></p>
+          </div>
+        </div>
+        <div class="snippets">
+          <div class="snippet">
+            <div class="snippet-head">
+              <span data-i18n="snippets.s1"></span>
+              <button class="copy-btn" data-copy="cmd-clone"></button>
+            </div>
+            <pre id="cmd-clone">git clone https://github.com/solver-peterson/iphone-clean-restore-checklist.git
+cd iphone-clean-restore-checklist
+cp skills/iphone-guided-restore/RESTORE-MANIFEST.template.md RESTORE-MANIFEST.md</pre>
+          </div>
+          <div class="snippet">
+            <div class="snippet-head">
+              <span data-i18n="snippets.s2"></span>
+              <button class="copy-btn" data-copy="cmd-plist"></button>
+            </div>
+            <pre id="cmd-plist">python3 -c "
+import pathlib, plistlib, sys
+p = pathlib.Path(sys.argv[1]) / 'Status.plist'
+d = plistlib.load(p.open('rb'))
+for k in ('BackupState', 'SnapshotState', 'IsFullBackup', 'Date', 'Version'):
+    if k in d: print(f'{k}: {d[k]}')
+" "&lt;BACKUP_DIR&gt;"</pre>
+          </div>
+          <div class="snippet">
+            <div class="snippet-head">
+              <span data-i18n="snippets.s3"></span>
+              <button class="copy-btn" data-copy="cmd-fs"></button>
+            </div>
+            <pre id="cmd-fs">pymobiledevice3 apps list --type User | python3 -c "
+import json, sys
+for bid, info in sorted(json.load(sys.stdin).items()):
+    if info.get('UIFileSharingEnabled'):
+        print(bid, '|', info.get('CFBundleDisplayName', ''))
+"</pre>
+          </div>
+          <div class="snippet">
+            <div class="snippet-head">
+              <span data-i18n="snippets.s4"></span>
+              <button class="copy-btn" data-copy="cmd-afc"></button>
+            </div>
+            <pre id="cmd-afc">pymobiledevice3 apps afc --documents &lt;BUNDLE_ID&gt;
+pymobiledevice3 apps pull --documents &lt;BUNDLE_ID&gt; /Documents/&lt;FOLDER&gt; ./backup/&lt;LABEL&gt;/&lt;FOLDER&gt;</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="version">
+      <div class="container">
+        <div class="sec-head">
+          <div>
+            <div class="sec-kicker">Version Baseline &amp; Automation</div>
+            <h2 data-i18n="version.title"></h2>
+            <p class="sec-desc" data-i18n-html="version.desc"></p>
+          </div>
+        </div>
+        <div class="version-grid">
+          <div class="card">
+            <h3 data-i18n="version.card1Title"></h3>
+            <table class="meta-table">
+              <tr><th data-i18n="version.kIos"></th><td id="v-ios">iOS 27.3.1 (Build 24C101)</td></tr>
+              <tr><th data-i18n="version.kPosted"></th><td id="v-posted">2026-12-21</td></tr>
+              <tr><th data-i18n="version.kDevices"></th><td id="v-devices"></td></tr>
+              <tr><th data-i18n="version.kCount"></th><td id="v-count">35</td></tr>
+              <tr><th data-i18n="version.kVerified"></th><td id="v-verified">2026-12-26</td></tr>
+            </table>
+          </div>
+          <div class="card">
+            <h3 data-i18n="version.card2Title"></h3>
+            <p data-i18n-html="version.card2P1"></p>
+            <p data-i18n="version.card2P2"></p>
+            <div class="card-footer">
+              <a href="https://github.com/solver-peterson/iphone-clean-restore-checklist/blob/main/.github/workflows/check-ios-version.yml" target="_blank" rel="noopener" data-i18n="version.wfLink"></a>
+              <a href="https://github.com/solver-peterson/iphone-clean-restore-checklist/blob/main/VERSION-BASELINE.json" target="_blank" rel="noopener" data-i18n="version.jsonLink"></a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div data-i18n-html="footer.note"></div>
+      <div class="footer-links">
+        <a href="https://github.com/solver-peterson/iphone-clean-restore-checklist/blob/main/CHECKLIST.md" target="_blank" rel="noopener">CHECKLIST.md</a>
+        <a href="https://github.com/solver-peterson/iphone-clean-restore-checklist/tree/main/guides" target="_blank" rel="noopener" data-i18n="footer.guides"></a>
+        <a href="https://github.com/solver-peterson/iphone-clean-restore-checklist/blob/main/LICENSE" target="_blank" rel="noopener" data-i18n="footer.license"></a>
+        <a href="https://github.com/solver-peterson/iphone-clean-restore-checklist" target="_blank" rel="noopener">GitHub Repository</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const REPO_BLOB = "https://github.com/solver-peterson/iphone-clean-restore-checklist/blob/main/";
+    const SUPPORTED_LANGS = ["zh-Hant", "zh-Hans", "en", "ja"];
+
+    const I18N = {
+      "zh-Hant": {
+        metaTitle: "iPhone Clean Restore Skills — 通用分類版 Agent Skills 與回復清單",
+        metaDesc: "不還原全機備份、乾淨重灌 iOS 的通用分類版 Agent Skills。涵蓋加密冷備份檢查、6 大應用程式儲存分類、USB FileSharing 安全轉移、回復清單生成與 iphone-control 半自動輔助回復。",
+        nav: { workflow: "執行流程", skills: "分類 Skills", classifier: "6 大分類", restore: "回復與護欄", quickstart: "快速開始", version: "版本基準" },
+        themeLabel: "切換深淺色主題",
+        hero: {
+          eyebrow: "MIT Open Source · 通用分類版 Agent Skills",
+          title: "安全乾淨重灌 iPhone 的通用 AI Skills",
+          sub: "專為<strong>「不還原全機備份、乾淨重灌 iOS」</strong>設計的模組化 Agent Skills。不綁定特定商業 App 名稱，而是以<strong>資料保存與回復機制</strong>分類盤點、產出可追蹤的回復清單（<code>RESTORE-MANIFEST.md</code>），並可選配 <code>iphone-control</code> 進行受安全閘門把關的半自動輔助回復。",
+          ctaPrimary: "瀏覽 6 個分類 Skills",
+          ctaSecondary: "複製快速指令",
+          ctaChecklist: "查看人類用清單"
+        },
+        stats: {
+          s1v: "6 個模組", s1l: "總控入口 + 5 大通用分類 Skills",
+          s2v: "0 特定 App", s2l: "純儲存與驗證機制分類，跨地區通用",
+          s3l: (n) => `涵蓋 ${n} 個 iPhone 機型 · 自動監測更新`
+        },
+        workflow: { title: "端對端 6 階段安全流程", desc: "點選任一階段檢視該步驟的核心目標、對應 Skill 與必須通過的人工確認閘門。", stagePrefix: "階段", skillLabel: "對應 Skill：", readSkill: (s) => `閱讀 ${s} SKILL.md ↗` },
+        skills: { title: "6 個通用分類 Agent Skills", desc: "可獨立參閱，也可整包複製至本機 Agent Skills 目錄保留相互連結。每份檔案皆遵守 MIT 授權與嚴格隱私護欄。", open: "開啟 ↗", filters: { all: "全部（6）", pre: "刪機前準備", transfer: "資料轉移", post: "重灌後回復" } },
+        classifier: { title: "互動式 6 大應用程式資料分類", desc: "不必死記上百個特定 App 名單——只需判斷目標 App 的資料儲存與回復機制，即可立即套用對應風險等級與處置方式。", lSigns: "判別特徵", lAction: "刪機前標準處置", lRestore: "重灌後回復建議" },
+        restore: {
+          title: "回復清單與 <code>iphone-control</code> 安全分級",
+          desc: "透過 <code>RESTORE-MANIFEST.md</code>（預設列入 <code>.gitignore</code>）依 7 個批次追蹤每項待回復項目；若環境接有 <code>iphone-control</code> MCP，嚴格依下列三級權限執行半自動輔助回復。",
+          templateBtn: "檢視回復清單範本 ↗",
+          tiers: [
+            { cls: "ok", bCls: "badge-ok", badge: "Tier 1 · 允許自動輔助", title: "唯讀盤點與非敏感導覽", items: ["查詢連線狀態與已安裝 App 清單（iphone_status / iphone_list_apps）", "讀取元素樹或截圖確認畫面位置（優先文字元素樹）", "開啟應用程式商店搜尋並定位至目標頁面", "協助開啟剛重裝的 App 驗證進入初始畫面", "每批結束後自動對帳並更新 RESTORE-MANIFEST.md"] },
+            { cls: "warn", bCls: "badge-warn", badge: "Tier 2 · 必須人工接管", title: "暫停並等待使用者完成", items: ["觸發下載／購買確認（若需帳號密碼或生物辨識）", "帳號登入、密碼、OTP／SMS／2FA 驗證碼輸入", "加密備份密碼、備份啟用碼與端對端金鑰", "臉部／證件實名認證與硬體保安編碼重綁", "加入數位錢包交通卡／付款卡、更改隱私與安全設定"] },
+            { cls: "danger", bCls: "badge-danger", badge: "Tier 3 · 絕對禁止", title: "嚴禁由 AI Agent 執行", items: ["自動抹機、進入 Recovery／DFU 或刷寫系統韌體", "執行全機還原、安裝描述檔／MDM 或修改 .ipcc", "刪除既有電腦端官方加密冷備份目錄", "付款、轉帳、刪除資料或對外發送訊息", "要求貼出明文密碼、救援碼、助記詞、訊息內容或序號"] }
+          ]
+        },
+        quickstart: { title: "快速開始與常用唯讀指令", desc: "所有範例均不含硬編碼個人路徑或特定帳號資訊，可一鍵複製使用。" },
+        snippets: { s1: "1. Clone 倉庫並建立本機回復清單", s2: "2. 唯讀檢查加密冷備份 Status.plist", s3: "3. 盤點支援 USB FileSharing 的 App", s4: "4. 檢查目標 App Documents/ 層級並匯出", copy: "複製", copied: "已複製", copyFail: "請手動選取" },
+        version: {
+          title: "適用版本基準與自動更新提醒",
+          desc: "本頁會直接讀取 <code>VERSION-BASELINE.json</code> 顯示最新基準；倉庫並內建每週一執行的 GitHub Actions 版本監測工作流。",
+          card1Title: "目前核對基準", kIos: "最新 iOS 版本", kPosted: "釋出日期", kDevices: "支援機型範圍", kCount: "iPhone 機型識別碼數", kVerified: "最後核對日期",
+          defaultDevices: "iPhone 11 / iPhone SE (第 2 代) 起至 iPhone 18 Pro / 18 Pro Max / iPhone Duo",
+          card2Title: "需要每個小版本都更新嗎？",
+          card2P1: "<strong>不需要。</strong> 小版本／安全更新（例如 <code>27.3.x</code>）通常不影響通用分類原則；僅在每年 <strong>iOS 大版本更新、新機發表</strong> 或 <code>pymobiledevice3</code> 出現重大變更時完整檢視一次即可。",
+          card2P2: "GitHub Actions 每週一自動查詢 Apple 官方公開 PMV JSON（免 API 金鑰），偵測到新版本或新機型識別碼時會自動開啟對應的 GitHub Issue 提醒複查。",
+          wfLink: "查看版本檢查 Workflow ↗", jsonLink: "JSON 來源 ↗"
+        },
+        footer: { note: "MIT License · <code>iphone-clean-restore-checklist</code>（100% 通用開源，不含任何個人資料或裝置識別碼）", guides: "香港與常見案例指南", license: "MIT 授權" },
+        stages: [
+          { short: "冷保險與就緒", title: "階段 1：官方加密冷備份與裝置就緒", skill: "iphone-backup-readiness", desc: "即使決定「不還原全機備份」，仍應先用官方桌面工具建立一份加密本機冷備份作為保險，並唯讀確認 Status.plist 已完成。", checks: ["官方備份期間切勿同時執行會搶佔 USB 通道的工具", "唯讀核對 SnapshotState 完成狀態與最新修改時間", "確認核心雲端同步完成與失竊裝置保護等待時間", "確認 eSIM 保留策略、取消配對穿戴裝置與移除廢棄描述檔"] },
+          { short: "6 大分類盤點", title: "階段 2：依 6 大通用類別盤點 App", skill: "iphone-app-classification", desc: "不寫死特定品牌清單，依「資料儲存與回復機制」將所有重要 App 分類，找出高風險與純本機資料死角。", checks: ["區分純雲端同步、手動雲端備份、電腦備份／雙機對傳與純本機型", "手動備份型特別核對雙版本／商業版是否為獨立備份", "確認備份啟用碼錯誤次數上限與免二次驗證開關時效", "只記錄分類、風險等級與完成狀態，切勿貼出密碼或對話內容"] },
+          { short: "USB 資料匯出", title: "階段 3：USB FileSharing 安全匯出", skill: "iphone-filesharing-transfer", desc: "對所有宣告 UIFileSharingEnabled=True 的 App 進行唯讀盤點，單獨匯出 Documents/ 並核對子資料夾層級。", checks: ["先以 afc --documents 檢視目錄結構與檔案數量", "拉取後比對層級，防範巢狀資料夾扁平化或雙層同名嵌套", "重裝後先確認目標 App 已開啟過一次建立初始路徑", "確認讀取正常前務必保留本機冷備份副本"] },
+          { short: "憑證與錢包", title: "階段 4：憑證、錢包與綁定服務確認", skill: "iphone-credentials-and-wallet", desc: "逐一核對不依賴舊機也能取回的驗證方式、數位交通卡移除順序，以及硬體綁定服務的重新啟用條件。", checks: ["確認雙因素驗證器、密碼庫、通行密鑰與離線救援金鑰已備妥", "數位交通卡／儲值卡務必在「仍登入主帳號且連網」時先移除", "確認卡片未處於行程未結束／未出閘狀態", "跨區商店規劃主區 → 次區 → 備用區安裝順序"] },
+          { short: "產出回復清單", title: "階段 5：產出本機回復清單與最終放行", skill: "iphone-guided-restore", desc: "把所有「需保留／需重裝」項目轉為 7 批次的本機 RESTORE-MANIFEST.md，確認全數就緒後才由使用者自行乾淨重灌。", checks: ["從範本建立已被 .gitignore 忽略的 RESTORE-MANIFEST.md", "填寫每個項目的批次順序、分類、回復來源與執行模式", "確認加密冷備份不會被空白新機自動覆蓋", "乾淨重灌後先確認行動訊號與 SMS 接收穩定正常"] },
+          { short: "分批輔助回復", title: "階段 6：分批回復（選用 iphone-control）", skill: "iphone-guided-restore", desc: "依批次 1 → 7 逐批回復與對帳。若接有 iphone-control MCP，可自動協助非敏感導覽，遇登入／驗證／付款一律暫停交由人工接管。", checks: ["批次 1–2：系統帳戶、SMS 正常、驗證憑證與密碼庫", "批次 3–4：通訊紀錄還原與 USB FileSharing 資料寫回", "批次 5–6：數位錢包卡片加回、跨區與獨立帳號 App", "批次 7：硬體綁定服務重綁、通知微調與最終對帳報告"] }
+        ],
+        skillCards: [
+          { id: "iphone-clean-restore", group: "pre", badge: "總控入口", badgeCls: "badge-accent", title: "總控工作流與安全護欄", desc: "統籌 6 階段執行順序、絕對禁止清單、人工確認閘門（HITL）與版本基準提示，路由至各分類 Skill。", path: "skills/iphone-clean-restore/SKILL.md" },
+          { id: "iphone-backup-readiness", group: "pre", badge: "系統／硬體", badgeCls: "badge-neutral", title: "備份保險與裝置就緒", desc: "官方加密冷備份監控、Status.plist 唯讀檢查、核心雲端同步、eSIM 保留、穿戴取消配對與選用有鎖裝置檢查。", path: "skills/iphone-backup-readiness/SKILL.md" },
+          { id: "iphone-app-classification", group: "pre", badge: "分類引擎", badgeCls: "badge-warn", title: "6 大通用 App 資料分類", desc: "零特定商業 App 名稱，依儲存與回復機制劃分風險等級，並涵蓋雙版本獨立備份、啟用碼次數上限與免二次驗證時效。", path: "skills/iphone-app-classification/SKILL.md" },
+          { id: "iphone-filesharing-transfer", group: "transfer", badge: "資料匯出／寫回", badgeCls: "badge-accent", title: "USB FileSharing 安全轉移", desc: "針對 UIFileSharingEnabled=True App 執行唯讀盤點、Documents/ 拉取與寫回，防範巢狀資料夾扁平化與雙層同名嵌套。", path: "skills/iphone-filesharing-transfer/SKILL.md" },
+          { id: "iphone-credentials-and-wallet", group: "pre", badge: "高敏感類別", badgeCls: "badge-danger", title: "憑證、錢包與綁定服務", desc: "涵蓋 2FA／密碼庫／離線金鑰、數位錢包交通卡先移除順序、硬體／保安編碼綁定服務與跨區商店下載策略。", path: "skills/iphone-credentials-and-wallet/SKILL.md" },
+          { id: "iphone-guided-restore", group: "post", badge: "回復閉環", badgeCls: "badge-ok", title: "回復清單與實機輔助回復", desc: "內附 RESTORE-MANIFEST.template.md 產出 7 批次回復清單，並支援搭配 iphone-control MCP 進行安全閘門把關的半自動回復。", path: "skills/iphone-guided-restore/SKILL.md" }
+        ],
+        categories: [
+          { name: "1. 純雲端同步型", risk: "低風險", riskCls: "badge-ok", signs: "核心對話、設定與紀錄皆儲存於伺服器端，重裝登入原帳號即可完整恢復（常見於雲端通訊、協作辦公、社群、電商、雲端 AI 與雲端遊戲）。", action: "確認原本的登入方式（電子郵件、門號或第三方帳號綁定），避免重裝後誤開全新帳號。", restore: "歸入批次 6，可由 iphone-control 協助導覽至商店頁面，登入交由人工接管。" },
+          { name: "2. 手動觸發雲端備份型", risk: "高風險", riskCls: "badge-danger", signs: "預設將歷史紀錄存於本機，需手動觸發或定期上傳雲端備份（常見於部分即時通訊或加密備份筆記工具）。", action: "確認備份進度達 100% 與最新時間；獨立雙版本／商業版需分開檢查；留意加密備份啟用碼錯誤次數上限與免二次驗證開關時效。", restore: "歸入批次 3，待 SMS 穩定並連接穩定 Wi-Fi 與充電後還原；密碼與驗證碼由人工輸入。" },
+          { name: "3. 電腦端備份／雙機對傳型", risk: "高風險", riskCls: "badge-danger", signs: "不支援標準行動雲端備份，必須透過電腦桌面版客戶端完整匯出，或僅支援舊機對新機即時轉移。", action: "提前完成電腦端備份並確認資料夾非空；若僅支援雙機即時轉移，單機乾淨重灌將無法回復，須事前評估接受或改採其他留存方式。", restore: "歸入批次 3，採純人工透過電腦客戶端連接還原。" },
+          { name: "4. 無雲端／純本機／已停運型", risk: "極高風險", riskCls: "badge-danger", signs: "資料僅存在本機沙盒且無雲端同步，或後端服務已停運／轉純離線（如匿名對話、未輸出剪輯草稿、原始影音／3D 掃描、純本機單機遊戲）。", action: "優先匯出原檔至電腦或雲端；已停運周邊 App 先將資料傳回實體硬體；無法匯出的紀錄改用長截圖／錄影保存。", restore: "未匯出項目通常無法於乾淨系統回復，需於回復清單標記「無法回復」或改採匯出檔離線留存。" },
+          { name: "5. 獨立帳號／轉移碼型", risk: "中風險", riskCls: "badge-warn", signs: "不依賴系統內建雲端同步，而是透過自建帳號、支援編號或一次性轉移碼繼承資料（常見於跨平台遊戲或獨立會員服務）。", action: "確認非「遊客」狀態，將帳號識別與轉移碼離線安全保存（切勿貼給 AI Agent）。", restore: "歸入批次 6，重裝後先完成登入／匯入再啟動新進度，避免覆蓋舊帳號。" },
+          { name: "6. 支援 USB 檔案共享型", risk: "中風險（可救回）", riskCls: "badge-accent", signs: "宣告 UIFileSharingEnabled=True，允許透過官方桌面工具「檔案」頁籤或 pymobiledevice3 存取 Documents/ 目錄。", action: "轉交 iphone-filesharing-transfer 盤點並拉取至本機，立即核對子資料夾層級與檔案數量並保留冷備份副本。", restore: "歸入批次 4，重裝並開啟 App 一次後，人工確認路徑再寫回 Documents/。" }
+        ]
+      },
+      "zh-Hans": {
+        metaTitle: "iPhone Clean Restore Skills — 通用分类版 Agent Skills 与恢复清单",
+        metaDesc: "不恢复整机备份、干净重装 iOS 的通用分类版 Agent Skills。涵盖加密冷备份检查、6 大应用存储分类、USB FileSharing 安全迁移、恢复清单生成与 iphone-control 半自动辅助恢复。",
+        nav: { workflow: "执行流程", skills: "分类 Skills", classifier: "6 大分类", restore: "恢复与护栏", quickstart: "快速开始", version: "版本基准" },
+        themeLabel: "切换深浅色主题",
+        hero: {
+          eyebrow: "MIT Open Source · 通用分类版 Agent Skills",
+          title: "安全干净重装 iPhone 的通用 AI Skills",
+          sub: "专为<strong>“不恢复整机备份、干净重装 iOS”</strong>设计的模块化 Agent Skills。不绑定特定商业 App 名称，而是按<strong>数据保存与恢复机制</strong>分类盘点、生成可追踪的恢复清单（<code>RESTORE-MANIFEST.md</code>），并可选配 <code>iphone-control</code> 进行受安全闸门把关的半自动辅助恢复。",
+          ctaPrimary: "浏览 6 个分类 Skills",
+          ctaSecondary: "复制快速命令",
+          ctaChecklist: "查看人工清单"
+        },
+        stats: {
+          s1v: "6 个模块", s1l: "总控入口 + 5 大通用分类 Skills",
+          s2v: "0 特定 App", s2l: "纯存储与验证机制分类，跨地区通用",
+          s3l: (n) => `覆盖 ${n} 个 iPhone 机型 · 自动监测更新`
+        },
+        workflow: { title: "端到端 6 阶段安全流程", desc: "点击任一阶段查看该步骤的核心目标、对应 Skill 与必须通过的人工确认闸门。", stagePrefix: "阶段", skillLabel: "对应 Skill：", readSkill: (s) => `阅读 ${s} SKILL.md ↗` },
+        skills: { title: "6 个通用分类 Agent Skills", desc: "可单独查阅，也可整包复制至本地 Agent Skills 目录保留相互链接。每份文件均遵守 MIT 授权与严格隐私护栏。", open: "打开 ↗", filters: { all: "全部（6）", pre: "抹机前准备", transfer: "数据迁移", post: "重装后恢复" } },
+        classifier: { title: "交互式 6 大应用数据分类", desc: "无需死记上百个特定 App 名单——只需判断目标 App 的数据存储与恢复机制，即可立即套用对应风险等级与处置方式。", lSigns: "判别特征", lAction: "抹机前标准处置", lRestore: "重装后恢复建议" },
+        restore: {
+          title: "恢复清单与 <code>iphone-control</code> 安全分级",
+          desc: "通过 <code>RESTORE-MANIFEST.md</code>（默认列入 <code>.gitignore</code>）按 7 个批次追踪每项待恢复项目；若环境接有 <code>iphone-control</code> MCP，严格按下列三级权限执行半自动辅助恢复。",
+          templateBtn: "查看恢复清单模板 ↗",
+          tiers: [
+            { cls: "ok", bCls: "badge-ok", badge: "Tier 1 · 允许自动辅助", title: "只读盘点与非敏感导航", items: ["查询连接状态与已安装 App 列表（iphone_status / iphone_list_apps）", "读取元素树或截图确认界面位置（优先文本元素树）", "打开应用商店搜索并定位至目标页面", "协助打开刚重装的 App 验证进入初始画面", "每批结束后自动对账并更新 RESTORE-MANIFEST.md"] },
+            { cls: "warn", bCls: "badge-warn", badge: "Tier 2 · 必须人工接管", title: "暂停并等待用户完成", items: ["触发下载／购买确认（如需账号密码或生物识别）", "账号登录、密码、OTP／SMS／2FA 验证码输入", "加密备份密码、备份启用码与端到端密钥", "人脸／证件实名认证与硬件安全令牌重绑", "添加数字钱包交通卡／银行卡、更改隐私与安全设置"] },
+            { cls: "danger", bCls: "badge-danger", badge: "Tier 3 · 绝对禁止", title: "严禁由 AI Agent 执行", items: ["自动抹机、进入 Recovery／DFU 或刷写系统固件", "执行整机恢复、安装描述文件／MDM 或修改 .ipcc", "删除已有电脑端官方加密冷备份目录", "付款、转账、删除数据或对外发送消息", "要求贴出明文密码、恢复码、助记词、消息内容或序列号"] }
+          ]
+        },
+        quickstart: { title: "快速开始与常用只读命令", desc: "所有示例均不含硬编码个人路径或特定账号信息，可一键复制使用。" },
+        snippets: { s1: "1. Clone 仓库并创建本地恢复清单", s2: "2. 只读检查加密冷备份 Status.plist", s3: "3. 盘点支持 USB FileSharing 的 App", s4: "4. 检查目标 App Documents/ 层级并导出", copy: "复制", copied: "已复制", copyFail: "请手动选取" },
+        version: {
+          title: "适用版本基准与自动更新提醒",
+          desc: "本页会直接读取 <code>VERSION-BASELINE.json</code> 显示最新基准；仓库并内置每周一执行的 GitHub Actions 版本监测工作流。",
+          card1Title: "当前核对基准", kIos: "最新 iOS 版本", kPosted: "发布日期", kDevices: "支持机型范围", kCount: "iPhone 机型识别码数", kVerified: "最后核对日期",
+          defaultDevices: "iPhone 11 / iPhone SE (第 2 代) 起至 iPhone 18 Pro / 18 Pro Max / iPhone Duo",
+          card2Title: "需要每个小版本都更新吗？",
+          card2P1: "<strong>不需要。</strong> 小版本／安全更新（例如 <code>27.3.x</code>）通常不影响通用分类原则；仅在每年 <strong>iOS 大版本更新、新机发布</strong> 或 <code>pymobiledevice3</code> 出现重大变更时完整检视一次即可。",
+          card2P2: "GitHub Actions 每周一自动查询 Apple 官方公开 PMV JSON（免 API 密钥），检测到新版本或新机型识别码时会自动开启对应的 GitHub Issue 提醒复查。",
+          wfLink: "查看版本检查 Workflow ↗", jsonLink: "JSON 来源 ↗"
+        },
+        footer: { note: "MIT License · <code>iphone-clean-restore-checklist</code>（100% 通用开源，不含任何个人数据或设备序列号）", guides: "香港与常见案例指南", license: "MIT 授权" },
+        stages: [
+          { short: "冷保险与就绪", title: "阶段 1：官方加密冷备份与设备就绪", skill: "iphone-backup-readiness", desc: "即使决定“不恢复整机备份”，仍应先用官方桌面工具建立一份加密本地冷备份作为保险，并只读确认 Status.plist 已完成。", checks: ["官方备份期间切勿同时运行会抢占 USB 通道的工具", "只读核对 SnapshotState 完成状态与最新修改时间", "确认核心云同步完成与被盗设备保护等待时间", "确认 eSIM 保留策略、取消配对穿戴设备与移除废弃描述文件"] },
+          { short: "6 大分类盘点", title: "阶段 2：按 6 大通用类别盘点 App", skill: "iphone-app-classification", desc: "不写死特定品牌清单，按“数据存储与恢复机制”将所有重要 App 分类，找出高风险与纯本地数据死角。", checks: ["区分纯云端同步、手动云备份、电脑备份／双机对传与纯本地型", "手动备份型特别核对双版本／商业版是否为独立备份", "确认备份启用码错误次数上限与免二次验证开关时效", "仅记录分类、风险等级与完成状态，切勿贴出密码或聊天内容"] },
+          { short: "USB 数据导出", title: "阶段 3：USB FileSharing 安全导出", skill: "iphone-filesharing-transfer", desc: "对所有声明 UIFileSharingEnabled=True 的 App 进行只读盘点，单独导出 Documents/ 并核对子文件夹层级。", checks: ["先以 afc --documents 查看目录结构与文件数量", "拉取后比对层级，防范嵌套文件夹扁平化或双层同名嵌套", "重装后先确认目标 App 已打开过一次以建立初始路径", "确认读取正常前务必保留本地冷备份副本"] },
+          { short: "凭据与钱包", title: "阶段 4：凭据、钱包与绑定服务确认", skill: "iphone-credentials-and-wallet", desc: "逐一核对不依赖旧机也能找回的验证方式、数字交通卡移除顺序，以及硬件绑定服务的重新激活条件。", checks: ["确认双因素验证器、密码库、通行密钥与离线恢复密钥已备妥", "数字交通卡／储值卡务必在“仍登录主账号且联网”时先移除", "确认卡片未处于行程未结束／未出闸状态", "跨区商店规划主区 → 次区 → 备用区安装顺序"] },
+          { short: "生成恢复清单", title: "阶段 5：生成本地恢复清单与最终放行", skill: "iphone-guided-restore", desc: "把所有“需保留／需重装”项目转为 7 批次的本地 RESTORE-MANIFEST.md，确认全部就绪后才由用户自行干净重装。", checks: ["从模板建立已被 .gitignore 忽略的 RESTORE-MANIFEST.md", "填写每个项目的批次顺序、分类、恢复来源与执行模式", "确认加密冷备份不会被空白新机自动覆盖", "干净重装后先确认蜂窝信号与 SMS 接收稳定正常"] },
+          { short: "分批辅助恢复", title: "阶段 6：分批恢复（可选 iphone-control）", skill: "iphone-guided-restore", desc: "按批次 1 → 7 逐批恢复与对账。若接有 iphone-control MCP，可自动协助非敏感导航，遇登录／验证／付款一律暂停交由人工接管。", checks: ["批次 1–2：系统账户、SMS 正常、验证凭据与密码库", "批次 3–4：通讯记录恢复与 USB FileSharing 数据写回", "批次 5–6：数字钱包卡片加回、跨区与独立账号 App", "批次 7：硬件绑定服务重绑、通知微调与最终对账报告"] }
+        ],
+        skillCards: [
+          { id: "iphone-clean-restore", group: "pre", badge: "总控入口", badgeCls: "badge-accent", title: "总控工作流与安全护栏", desc: "统筹 6 阶段执行顺序、绝对禁止清单、人工确认闸门（HITL）与版本基准提示，路由至各分类 Skill。", path: "skills/iphone-clean-restore/SKILL.md" },
+          { id: "iphone-backup-readiness", group: "pre", badge: "系统／硬件", badgeCls: "badge-neutral", title: "备份保险与设备就绪", desc: "官方加密冷备份监控、Status.plist 只读检查、核心云同步、eSIM 保留、穿戴取消配对与可选有锁设备检查。", path: "skills/iphone-backup-readiness/SKILL.md" },
+          { id: "iphone-app-classification", group: "pre", badge: "分类引擎", badgeCls: "badge-warn", title: "6 大通用 App 数据分类", desc: "零特定商业 App 名称，按存储与恢复机制划分风险等级，并涵盖双版本独立备份、启用码次数上限与免二次验证时效。", path: "skills/iphone-app-classification/SKILL.md" },
+          { id: "iphone-filesharing-transfer", group: "transfer", badge: "数据导出／写回", badgeCls: "badge-accent", title: "USB FileSharing 安全迁移", desc: "针对 UIFileSharingEnabled=True App 执行只读盘点、Documents/ 拉取与写回，防范嵌套文件夹扁平化与双层同名嵌套。", path: "skills/iphone-filesharing-transfer/SKILL.md" },
+          { id: "iphone-credentials-and-wallet", group: "pre", badge: "高敏感类别", badgeCls: "badge-danger", title: "凭据、钱包与绑定服务", desc: "涵盖 2FA／密码库／离线密钥、数字钱包交通卡先移除顺序、硬件／安全令牌绑定服务与跨区商店下载策略。", path: "skills/iphone-credentials-and-wallet/SKILL.md" },
+          { id: "iphone-guided-restore", group: "post", badge: "恢复闭环", badgeCls: "badge-ok", title: "恢复清单与真机辅助恢复", desc: "内附 RESTORE-MANIFEST.template.md 生成 7 批次恢复清单，并支持搭配 iphone-control MCP 进行安全闸门把关的半自动恢复。", path: "skills/iphone-guided-restore/SKILL.md" }
+        ],
+        categories: [
+          { name: "1. 纯云端同步型", risk: "低风险", riskCls: "badge-ok", signs: "核心对话、设置与记录均保存在服务器端，重装登录原账号即可完整恢复（常见于云端通讯、协同办公、社区、电商、云端 AI 与云游戏）。", action: "确认原本的登录方式（电子邮箱、手机号或第三方账号绑定），避免重装后误开全新账号。", restore: "归入批次 6，可由 iphone-control 协助导航至商店页面，登录交由人工接管。" },
+          { name: "2. 手动触发云备份型", risk: "高风险", riskCls: "badge-danger", signs: "默认将历史记录存于本地，需手动触发或定期上传云备份（常见于部分即时通讯或加密备份笔记工具）。", action: "确认备份进度达 100% 与最新时间；独立双版本／商业版需分开检查；留意加密备份启用码错误次数上限与免二次验证开关时效。", restore: "归入批次 3，待 SMS 稳定并连接稳定 Wi-Fi 与充电后恢复；密码与验证码由人工输入。" },
+          { name: "3. 电脑端备份／双机对传型", risk: "高风险", riskCls: "badge-danger", signs: "不支持标准移动云备份，必须通过电脑桌面客户端完整导出，或仅支持旧机对新机即时迁移。", action: "提前完成电脑端备份并确认文件夹非空；若仅支持双机即时迁移，单机干净重装将无法恢复，须提前评估接受或另行留存。", restore: "归入批次 3，采纯人工通过电脑客户端连接恢复。" },
+          { name: "4. 无云端／纯本地／已停运型", risk: "极高风险", riskCls: "badge-danger", signs: "数据仅存在本地沙盒且无云同步，或后端服务已停运／转纯离线（如匿名对话、未导出剪辑草稿、原始影音／3D 扫描、纯本地单机游戏）。", action: "优先导出原文件至电脑或云端；已停运外设 App 先将数据传回实体硬件；无法导出的记录改用长截图／录屏保存。", restore: "未导出项目通常无法在干净系统恢复，需在恢复清单标记“无法恢复”或改用导出文件离线留存。" },
+          { name: "5. 独立账号／转移码型", risk: "中风险", riskCls: "badge-warn", signs: "不依赖系统内置云同步，而是通过自建账号、支持编号或一次性转移码继承数据（常见于跨平台游戏或独立会员服务）。", action: "确认非“游客”状态，将账号标识与转移码离线安全保存（切勿贴给 AI Agent）。", restore: "归入批次 6，重装后先完成登录／导入再开启新进度，避免覆盖旧账号。" },
+          { name: "6. 支持 USB 文件共享型", risk: "中风险（可找回）", riskCls: "badge-accent", signs: "声明 UIFileSharingEnabled=True，允许通过官方桌面工具“文件”页签或 pymobiledevice3 访问 Documents/ 目录。", action: "转交 iphone-filesharing-transfer 盘点并拉取至本地，立即核对子文件夹层级与文件数量并保留冷备份副本。", restore: "归入批次 4，重装并打开 App 一次后，人工确认路径再写回 Documents/。" }
+        ]
+      },
+      en: {
+        metaTitle: "iPhone Clean Restore Skills — Generic Category-Based Agent Skills",
+        metaDesc: "Generic, category-based Agent Skills for wiping and clean-restoring an iPhone without restoring a full backup. Covers encrypted cold backups, 6 storage categories, USB FileSharing transfer, restore manifests, and guarded iphone-control assistance.",
+        nav: { workflow: "Workflow", skills: "Skills", classifier: "Categories", restore: "Restore & Safety", quickstart: "Quick Start", version: "Baseline" },
+        themeLabel: "Toggle light/dark theme",
+        hero: {
+          eyebrow: "MIT Open Source · Generic Category-Based Agent Skills",
+          title: "Generic AI Skills for a Safe iPhone Clean Restore",
+          sub: "Modular Agent Skills designed for <strong>clean-restoring iOS without restoring a full backup</strong>. Instead of hardcoding specific commercial apps, they audit apps by <strong>storage &amp; recovery mechanism</strong>, generate a trackable restore manifest (<code>RESTORE-MANIFEST.md</code>), and optionally guide assisted recovery via <code>iphone-control</code> with strict human-in-the-loop gates.",
+          ctaPrimary: "Explore 6 Skills",
+          ctaSecondary: "Copy Quick Start",
+          ctaChecklist: "Human Checklist"
+        },
+        stats: {
+          s1v: "6 Modules", s1l: "1 orchestrator + 5 generic category skills",
+          s2v: "0 Specific Apps", s2l: "Storage-mechanism taxonomy, region-agnostic",
+          s3l: (n) => `${n} iPhone model IDs · Automated monitoring`
+        },
+        workflow: { title: "6-Stage End-to-End Safety Workflow", desc: "Select any stage to review its objective, linked skill, and required human confirmation gates.", stagePrefix: "Stage", skillLabel: "Skill: ", readSkill: (s) => `Read ${s} SKILL.md ↗` },
+        skills: { title: "6 Generic Category-Based Agent Skills", desc: "Use independently or copy the whole skills/ directory to preserve cross-links. MIT licensed with strict privacy guardrails.", open: "Open ↗", filters: { all: "All (6)", pre: "Pre-Wipe", transfer: "Data Transfer", post: "Post-Restore" } },
+        classifier: { title: "Interactive 6-Category App Data Classifier", desc: "No need to memorize hundreds of app names—identify how an app stores and recovers its data to apply the exact risk tier and action.", lSigns: "How to Identify", lAction: "Pre-Wipe Action", lRestore: "Post-Restore Guidance" },
+        restore: {
+          title: "Restore Manifest &amp; <code>iphone-control</code> Safety Tiers",
+          desc: "Track every item across 7 batches in a gitignored <code>RESTORE-MANIFEST.md</code>. When <code>iphone-control</code> MCP is available, automation strictly follows the three permission tiers below.",
+          templateBtn: "View Manifest Template ↗",
+          tiers: [
+            { cls: "ok", bCls: "badge-ok", badge: "Tier 1 · Auto-Assisted", title: "Read-Only Audits &amp; Safe Navigation", items: ["Check connection and installed apps (iphone_status / iphone_list_apps)", "Inspect accessibility element trees or screenshots (elements first)", "Open app store search and navigate to the target listing", "Launch newly reinstalled apps to verify initial screen", "Reconcile each batch and update RESTORE-MANIFEST.md"] },
+            { cls: "warn", bCls: "badge-warn", badge: "Tier 2 · Human Handoff", title: "Pause &amp; Wait for User", items: ["Download/purchase confirmation requiring password or biometrics", "Account logins, passwords, OTP, SMS, or 2FA code entry", "Encrypted backup passphrases, backup PINs, and E2EE keys", "Face/ID verification and hardware security token re-binding", "Adding wallet transit/payment cards or changing privacy settings"] },
+            { cls: "danger", bCls: "badge-danger", badge: "Tier 3 · Strictly Forbidden", title: "Never Executed by Agent", items: ["Automated erase, Recovery/DFU entry, or firmware flashing", "Full backup restore, profile/MDM installs, or .ipcc edits", "Deleting existing official encrypted cold backups", "Payments, transfers, data deletion, or outbound messages", "Requesting plaintext passwords, recovery codes, seeds, or serials"] }
+          ]
+        },
+        quickstart: { title: "Quick Start &amp; Read-Only Commands", desc: "All commands avoid hardcoded personal paths or account details and copy in one click." },
+        snippets: { s1: "1. Clone repo &amp; create local restore manifest", s2: "2. Read-only Status.plist check", s3: "3. List UIFileSharingEnabled apps", s4: "4. Inspect &amp; pull app Documents/", copy: "Copy", copied: "Copied", copyFail: "Select manually" },
+        version: {
+          title: "Version Baseline &amp; Auto-Reminder",
+          desc: "Reads <code>VERSION-BASELINE.json</code> dynamically and pairs with a weekly GitHub Actions workflow monitoring Apple's official PMV feed.",
+          card1Title: "Current Verified Baseline", kIos: "Latest iOS", kPosted: "Posted Date", kDevices: "Supported Models", kCount: "iPhone Model IDs", kVerified: "Last Verified",
+          defaultDevices: "iPhone 11 / iPhone SE (2nd gen) through iPhone 18 Pro / 18 Pro Max / iPhone Duo",
+          card2Title: "Do you need to update for every patch release?",
+          card2P1: "<strong>No.</strong> Minor/security patches (e.g. <code>27.3.x</code>) rarely affect generic storage rules. Review the repo once a year for <strong>major iOS releases, new hardware</strong>, or breaking changes in <code>pymobiledevice3</code>.",
+          card2P2: "Every Monday, GitHub Actions queries Apple's public PMV JSON feed (no API key) and automatically opens a GitHub Issue when a new iOS version or iPhone model ID appears.",
+          wfLink: "View Check Workflow ↗", jsonLink: "JSON Source ↗"
+        },
+        footer: { note: "MIT License · <code>iphone-clean-restore-checklist</code> (100% generic open source, zero personal data or device IDs)", guides: "HK &amp; Example Guides", license: "MIT License" },
+        stages: [
+          { short: "Backup &amp; Ready", title: "Stage 1: Encrypted Cold Backup &amp; Readiness", skill: "iphone-backup-readiness", desc: "Even when skipping a full restore, create an encrypted local backup via Finder or Apple Devices as cold insurance and verify Status.plist read-only.", checks: ["Never run USB-competing tools during an official backup", "Verify SnapshotState completion and latest modification time", "Confirm core cloud sync and security delay windows", "Check eSIM retention, unpair wearables, remove stale profiles"] },
+          { short: "6-Category Audit", title: "Stage 2: Audit Apps Across 6 Generic Categories", skill: "iphone-app-classification", desc: "Classify every important app by storage and recovery mechanism instead of hardcoded brand lists to surface hidden local-only risks.", checks: ["Separate cloud-synced, manual cloud, desktop/D2D, and local-only", "Check dual/business editions separately—backups are independent", "Watch for backup PIN attempt limits and temporary 2FA skip windows", "Record category and status only—never passwords or message text"] },
+          { short: "USB FileSharing", title: "Stage 3: Safe USB FileSharing Export", skill: "iphone-filesharing-transfer", desc: "List UIFileSharingEnabled=True apps read-only, pull Documents/ folders, and verify nested directory structure.", checks: ["Inspect structure and file counts with afc --documents first", "Check for folder flattening or double-nesting after pulling", "Open newly reinstalled app once before pushing data back", "Keep the local cold copy until app reads data cleanly"] },
+          { short: "Keys &amp; Wallet", title: "Stage 4: Credentials, Wallet &amp; Bound Services", skill: "iphone-credentials-and-wallet", desc: "Verify device-independent recovery methods, wallet transit-card removal order, and device-bound service re-binding prerequisites.", checks: ["Verify 2FA authenticators, password vault, passkeys, and offline keys", "Remove digital transit/stored-value cards while signed in and online", "Ensure no card is stuck in an active/unfinished journey state", "Plan multi-region store order: primary → secondary → backup"] },
+          { short: "Restore Manifest", title: "Stage 5: Generate Local Manifest &amp; Go/No-Go", skill: "iphone-guided-restore", desc: "Convert all keep/reinstall items into a 7-batch local RESTORE-MANIFEST.md before the user initiates a clean restore.", checks: ["Copy the template to gitignored RESTORE-MANIFEST.md", "Fill batch, category, recovery source, and execution mode", "Protect the cold encrypted backup from blank-device overwrite", "Confirm cellular signal and SMS work before sensitive logins"] },
+          { short: "Guided Restore", title: "Stage 6: Batch Restore (Optional iphone-control)", skill: "iphone-guided-restore", desc: "Restore and reconcile batches 1 → 7. With iphone-control MCP, non-sensitive navigation is assisted while logins, OTP, and payments pause for you.", checks: ["Batches 1–2: primary account, SMS health, vault &amp; 2FA", "Batches 3–4: messaging restores &amp; USB FileSharing push", "Batches 5–6: wallet cards, cross-region &amp; transfer-code apps", "Batch 7: device-bound services, notifications &amp; final reconciliation"] }
+        ],
+        skillCards: [
+          { id: "iphone-clean-restore", group: "pre", badge: "Orchestrator", badgeCls: "badge-accent", title: "Core Workflow &amp; Guardrails", desc: "Coordinates the 6-stage flow, forbidden actions, HITL gates, and version baseline notice across all category skills.", path: "skills/iphone-clean-restore/SKILL.md" },
+          { id: "iphone-backup-readiness", group: "pre", badge: "System &amp; HW", badgeCls: "badge-neutral", title: "Backup &amp; Device Readiness", desc: "Official cold backup monitoring, read-only Status.plist checks, cloud sync, eSIM retention, wearables, and optional carrier-locked checks.", path: "skills/iphone-backup-readiness/SKILL.md" },
+          { id: "iphone-app-classification", group: "pre", badge: "Classifier", badgeCls: "badge-warn", title: "6-Category App Classification", desc: "Zero commercial app names. Assigns risk tiers by storage mechanism, covering dual editions, PIN attempt limits, and 2FA skip windows.", path: "skills/iphone-app-classification/SKILL.md" },
+          { id: "iphone-filesharing-transfer", group: "transfer", badge: "USB Transfer", badgeCls: "badge-accent", title: "USB FileSharing Transfer", desc: "Read-only inventory, pull, and guarded push for UIFileSharingEnabled=True apps with flattening and double-nesting protection.", path: "skills/iphone-filesharing-transfer/SKILL.md" },
+          { id: "iphone-credentials-and-wallet", group: "pre", badge: "High Sensitivity", badgeCls: "badge-danger", title: "Credentials, Wallet &amp; Bindings", desc: "2FA, password vaults, offline keys, transit-card removal order, hardware-bound services, and multi-region store strategy.", path: "skills/iphone-credentials-and-wallet/SKILL.md" },
+          { id: "iphone-guided-restore", group: "post", badge: "Restore Loop", badgeCls: "badge-ok", title: "Manifest &amp; Assisted Restore", desc: "Includes RESTORE-MANIFEST.template.md for 7-batch tracking plus guarded semi-automated iphone-control MCP recovery.", path: "skills/iphone-guided-restore/SKILL.md" }
+        ],
+        categories: [
+          { name: "1. Pure Cloud-Synced", risk: "Low Risk", riskCls: "badge-ok", signs: "Core messages, settings, and records live server-side and return after signing into the original account (cloud chat, collab, social, commerce, cloud AI/games).", action: "Verify the exact sign-in method (email, phone, or SSO link) to avoid accidentally creating a blank new account.", restore: "Batch 6. iphone-control can open the store listing while you handle sign-in." },
+          { name: "2. Manual Cloud Backup", risk: "High Risk", riskCls: "badge-danger", signs: "History defaults to local storage and only uploads when a manual or scheduled cloud backup runs (some messaging or encrypted note apps).", action: "Confirm backup reaches 100% with a fresh timestamp; inspect personal/business editions separately; mind backup PIN attempt limits and temporary 2FA skip windows.", restore: "Batch 3. Restore on stable Wi-Fi + power after SMS works; enter passphrases manually." },
+          { name: "3. Desktop / Device-to-Device Only", risk: "High Risk", riskCls: "badge-danger", signs: "No standard mobile cloud backup; requires a desktop client backup or live two-device transfer.", action: "Complete the desktop backup and confirm the folder is non-empty. Two-device-only apps cannot be restored after a single-device wipe.", restore: "Batch 3. Restore manually via the desktop client." },
+          { name: "4. Local-Only / Retired", risk: "Critical Risk", riskCls: "badge-danger", signs: "Data exists solely in the local sandbox with no sync, or backend services were shut down (anonymous chat, unexported drafts, raw media/3D scans, offline games).", action: "Export source files to computer/cloud; sync retired accessory data back to hardware; screenshot/record unexportable history.", restore: "Unexported items generally cannot return on a clean system—mark them unavailable or archive offline." },
+          { name: "5. Standalone Account / Transfer Code", risk: "Medium Risk", riskCls: "badge-warn", signs: "Uses custom accounts, support IDs, or one-time transfer codes instead of OS cloud sync (cross-platform games, standalone memberships).", action: "Confirm it is not a Guest account and store IDs/transfer codes offline (never paste into agent chat).", restore: "Batch 6. Sign in or import before starting a new profile to avoid overwriting progress." },
+          { name: "6. USB FileSharing Enabled", risk: "Medium (Recoverable)", riskCls: "badge-accent", signs: "Declares UIFileSharingEnabled=True, exposing Documents/ via Finder/Apple Devices File Sharing or pymobiledevice3.", action: "Hand off to iphone-filesharing-transfer to list, pull, verify folder hierarchy and counts, and keep a cold local copy.", restore: "Batch 4. Open reinstalled app once, confirm target path, then push back with user approval." }
+        ]
+      },
+      ja: {
+        metaTitle: "iPhone Clean Restore Skills — 汎用カテゴリ別 Agent Skills と復元リスト",
+        metaDesc: "フルバックアップを復元せず iOS をクリーンインストールするための汎用カテゴリ別 Agent Skills。暗号化コールドバックアップ確認、6 つの保存カテゴリ分類、USB FileSharing 転送、復元リスト生成、iphone-control 半自動補助復元に対応。",
+        nav: { workflow: "ワークフロー", skills: "Skills", classifier: "6 分類", restore: "復元と安全", quickstart: "クイックスタート", version: "基準バージョン" },
+        themeLabel: "テーマ切り替え",
+        hero: {
+          eyebrow: "MIT Open Source · 汎用カテゴリ別 Agent Skills",
+          title: "安全な iPhone クリーン復元のための汎用 AI Skills",
+          sub: "<strong>「フルバックアップを復元せず iOS をクリーン復元する」</strong>ためのモジュール型 Agent Skills。特定アプリ名を固定せず、<strong>データ保存・復元方式</strong>で分類し、追跡可能な復元リスト（<code>RESTORE-MANIFEST.md</code>）を生成。任意で <code>iphone-control</code> による安全ゲート付き半自動復元も支援します。",
+          ctaPrimary: "6 つの Skills を見る",
+          ctaSecondary: "コマンドをコピー",
+          ctaChecklist: "手動チェックリスト"
+        },
+        stats: {
+          s1v: "6 モジュール", s1l: "統括 1 + 汎用カテゴリ別 Skills 5",
+          s2v: "特定アプリ 0", s2l: "保存・認証方式ベースで地域非依存",
+          s3l: (n) => `iPhone ${n} モデルID対応 · 自動監視`
+        },
+        workflow: { title: "エンドツーエンド 6 段階の安全フロー", desc: "各段階を選ぶと、目的・対応 Skill・必須の人間確認ゲートを確認できます。", stagePrefix: "段階", skillLabel: "対応 Skill：", readSkill: (s) => `${s} SKILL.md を読む ↗` },
+        skills: { title: "6 つの汎用カテゴリ別 Agent Skills", desc: "個別参照にも、skills/ ディレクトリごとのローカル導入にも対応。MIT ライセンスと厳格なプライバシー保護を順守。", open: "開く ↗", filters: { all: "すべて (6)", pre: "初期化前", transfer: "データ転送", post: "復元後" } },
+        classifier: { title: "インタラクティブ 6 カテゴリ分類", desc: "大量のアプリ名を暗記する必要はありません。保存・復元方式を判定するだけで、リスク度と対処法がすぐ分かります。", lSigns: "判定ポイント", lAction: "初期化前の標準対応", lRestore: "復元後の推奨対応" },
+        restore: {
+          title: "復元リストと <code>iphone-control</code> 安全レベル",
+          desc: "<code>.gitignore</code> 対象の <code>RESTORE-MANIFEST.md</code> で 7 バッチを管理。<code>iphone-control</code> MCP 接続時は以下の 3 段階権限を厳守します。",
+          templateBtn: "復元リストのテンプレート ↗",
+          tiers: [
+            { cls: "ok", bCls: "badge-ok", badge: "Tier 1 · 自動補助可", title: "読み取り専用監査と安全な案内", items: ["接続状態とインストール済みアプリ確認（iphone_status / iphone_list_apps）", "要素ツリーまたはスクリーンショット確認（要素優先）", "ストア検索を開き対象ページまで誘導", "再インストール直後の初期画面確認", "バッチ完了ごとに突合し RESTORE-MANIFEST.md を更新"] },
+            { cls: "warn", bCls: "badge-warn", badge: "Tier 2 · 人間へ引き継ぎ", title: "一時停止しユーザー操作を待機", items: ["パスワード・生体認証が必要なダウンロード／購入確認", "ログイン、パスワード、OTP／SMS／2FA 認証コード入力", "暗号化バックアップのパスフレーズ・PIN・E2EE 鍵", "本人確認・顔認証・ハードウェア認証トークン再連携", "ウォレットの交通系・決済カード追加、プライバシー設定変更"] },
+            { cls: "danger", bCls: "badge-danger", badge: "Tier 3 · 絶対禁止", title: "AI Agent による実行を厳禁", items: ["自動初期化、Recovery／DFU 移行、ファームウェア書き込み", "フルバックアップ復元、プロファイル／MDM 導入、.ipcc 変更", "既存の公式暗号化コールドバックアップの削除", "決済・送金・データ削除・外部へのメッセージ送信", "平文パスワード・復旧コード・シード・シリアル番号の入力要求"] }
+          ]
+        },
+        quickstart: { title: "クイックスタートと読み取り専用コマンド", desc: "個人パスやアカウント情報を含まず、ワンクリックでコピーできます。" },
+        snippets: { s1: "1. Clone してローカル復元リストを作成", s2: "2. Status.plist を読み取り専用で確認", s3: "3. UIFileSharingEnabled アプリ一覧", s4: "4. Documents/ 構造確認と抽出", copy: "コピー", copied: "コピー済", copyFail: "手動で選択" },
+        version: {
+          title: "対象バージョン基準と自動更新通知",
+          desc: "<code>VERSION-BASELINE.json</code> を動的読み込み。毎週月曜に GitHub Actions が Apple 公式 PMV JSON を自動監視します。",
+          card1Title: "現在の検証済み基準", kIos: "最新 iOS", kPosted: "公開日", kDevices: "対応モデル範囲", kCount: "iPhone モデルID数", kVerified: "最終確認日",
+          defaultDevices: "iPhone 11 / iPhone SE (第 2 世代) 〜 iPhone 18 Pro / 18 Pro Max / iPhone Duo",
+          card2Title: "マイナー更新ごとに書き換える必要がありますか？",
+          card2P1: "<strong>不要です。</strong> セキュリティ更新などのマイナー版（例：<code>27.3.x</code>）は通常、汎用ルールに影響しません。年次の <strong>メジャー iOS 更新・新機種発表</strong> や <code>pymobiledevice3</code> の破壊的変更時のみ見直してください。",
+          card2P2: "毎週月曜に GitHub Actions が Apple 公式 PMV JSON（API キー不要）を取得し、新バージョンまたは新モデルIDを検知した際に Issue を自動作成します。",
+          wfLink: "監視 Workflow を見る ↗", jsonLink: "JSON ソース ↗"
+        },
+        footer: { note: "MIT License · <code>iphone-clean-restore-checklist</code>（汎用オープンソース・個人情報ゼロ）", guides: "地域別・事例ガイド", license: "MIT ライセンス" },
+        stages: [
+          { short: "バックアップ確認", title: "段階 1：公式暗号化コールドバックアップと準備", skill: "iphone-backup-readiness", desc: "フル復元しない場合でも、保険として Finder / Apple Devices で暗号化バックアップを作成し Status.plist を読み取り専用で確認します。", checks: ["公式バックアップ中は USB 競合ツールを実行しない", "SnapshotState 完了状態と更新時刻を読み取り専用で確認", "クラウド同期完了とセキュリティ待機時間を確認", "eSIM 保持方針、ウェアラブル解除、不要プロファイル削除"] },
+          { short: "6 カテゴリ棚卸し", title: "段階 2：6 つの汎用カテゴリでアプリ分類", skill: "iphone-app-classification", desc: "アプリ名リストに依存せず、保存・復元方式ごとに重要アプリを分類してローカル喪失リスクを洗い出します。", checks: ["クラウド同期・手動バックアップ・PC/直接転送・ローカル専用を区別", "個人版／ビジネス版の独立バックアップを個別に確認", "バックアップPINの試行回数上限と2FA一時スキップ期限を確認", "記録は分類と状態のみとし、パスワードや本文は絶対に残さない"] },
+          { short: "USB 抽出", title: "段階 3：USB FileSharing 安全抽出", skill: "iphone-filesharing-transfer", desc: "UIFileSharingEnabled=True のアプリを抽出し、Documents/ の階層構造とファイル数を検証します。", checks: ["最初に afc --documents で階層と件数を確認", "抽出後にフラット化や二重ネストがないか比較", "再インストール後は書き戻し前に一度アプリを起動", "正常読み込み確認までローカル控えを削除しない"] },
+          { short: "認証とウォレット", title: "段階 4：認証情報・ウォレット・連携サービス", skill: "iphone-credentials-and-wallet", desc: "旧端末なしで復旧できる認証手段、交通系カードの削除順序、端末紐付けサービスの再登録条件を確認します。", checks: ["2FA・パスワード管理・パスキー・オフライン鍵を準備", "交通系／電子マネーはサインイン中・オンライン時に先に削除", "未出場／取引中エラーが残っていないか確認", "複数ストア地域の導入順（主 → 副 → 予備）を整理"] },
+          { short: "復元リスト作成", title: "段階 5：復元リスト生成と最終判定", skill: "iphone-guided-restore", desc: "残す／入れ直す項目を 7 バッチの RESTORE-MANIFEST.md にまとめ、準備完了後にユーザー自身がクリーン復元を実行します。", checks: ["テンプレートを .gitignore 対象の RESTORE-MANIFEST.md に複製", "バッチ順・分類・復元元・実行モードを記入", "空白の新端末でコールドバックアップが上書きされないよう保護", "復元後はまず通信と SMS 受信の安定を確認"] },
+          { short: "バッチ復元", title: "段階 6：バッチ別復元（任意 iphone-control）", skill: "iphone-guided-restore", desc: "バッチ 1 → 7 の順に復元と突合。iphone-control MCP 接続時は非機微操作を補助し、ログイン・認証・決済は必ず人間が操作します。", checks: ["バッチ 1–2：主アカウント・SMS確認・パスワード管理・2FA", "バッチ 3–4：メッセージ復元・USB FileSharing 書き戻し", "バッチ 5–6：ウォレット再追加・他地域／引き継ぎコード系", "バッチ 7：端末紐付けサービス・通知調整・最終突合"] }
+        ],
+        skillCards: [
+          { id: "iphone-clean-restore", group: "pre", badge: "統括", badgeCls: "badge-accent", title: "統括ワークフローと安全ガード", desc: "6 段階の順序、禁止事項、HITL 確認ゲート、基準バージョン案内を統括し各カテゴリ Skill へ誘導。", path: "skills/iphone-clean-restore/SKILL.md" },
+          { id: "iphone-backup-readiness", group: "pre", badge: "システム・HW", badgeCls: "badge-neutral", title: "バックアップと端末準備", desc: "公式コールドバックアップ監視、Status.plist 確認、クラウド同期、eSIM 保持、周辺機器・任意のSIMロック注意。", path: "skills/iphone-backup-readiness/SKILL.md" },
+          { id: "iphone-app-classification", group: "pre", badge: "分類エンジン", badgeCls: "badge-warn", title: "6 カテゴリ保存方式分類", desc: "特定商用アプリ名ゼロ。保存方式別にリスクを定義し、複数版独立バックアップやPIN上限・時限設定を網羅。", path: "skills/iphone-app-classification/SKILL.md" },
+          { id: "iphone-filesharing-transfer", group: "transfer", badge: "USB 転送", badgeCls: "badge-accent", title: "USB FileSharing 安全転送", desc: "UIFileSharingEnabled=True の一覧・抽出・承認付き書き戻しと、階層フラット化／二重ネスト対策。", path: "skills/iphone-filesharing-transfer/SKILL.md" },
+          { id: "iphone-credentials-and-wallet", group: "pre", badge: "高機密", badgeCls: "badge-danger", title: "認証・ウォレット・連携", desc: "2FA・パスワード庫・オフライン鍵、交通系カード事前削除順、端末紐付けサービス、複数地域ストア戦略。", path: "skills/iphone-credentials-and-wallet/SKILL.md" },
+          { id: "iphone-guided-restore", group: "post", badge: "復元ループ", badgeCls: "badge-ok", title: "復元リストと実機補助復元", desc: "7 バッチ管理の RESTORE-MANIFEST.template.md を同梱し、安全ゲート付き iphone-control 半自動復元に対応。", path: "skills/iphone-guided-restore/SKILL.md" }
+        ],
+        categories: [
+          { name: "1. 完全クラウド同期型", risk: "低リスク", riskCls: "badge-ok", signs: "主要データや履歴がサーバー上に保存され、元アカウントでサインインすれば戻るタイプ。", action: "新規アカウントを誤作成しないよう、元のログイン方式（メール・電話番号・外部連携）を確認。", restore: "バッチ 6。ストア誘導は iphone-control 可、ログインは人間が実行。" },
+          { name: "2. 手動クラウドバックアップ型", risk: "高リスク", riskCls: "badge-danger", signs: "既定では端末内保存で、手動または定期バックアップ時のみクラウドへ保存されるタイプ。", action: "最新日時・100% 完了を確認。個人版／ビジネス版は別々に確認し、PIN試行回数上限や一時的2FAスキップ期限に注意。", restore: "バッチ 3。SMS 安定後に Wi-Fi と充電環境で復元。暗号鍵は手動入力。" },
+          { name: "3. PCバックアップ／端末間転送型", risk: "高リスク", riskCls: "badge-danger", signs: "標準クラウドバックアップ非対応で、PC版クライアントまたは旧機・新機の直接転送が必要なタイプ。", action: "PC側バックアップの完了とフォルダ非空を確認。直接転送専用は単機初期化後に復元不可。", restore: "バッチ 3。PCクライアント接続により手動で復元。" },
+          { name: "4. ローカル専用／サービス終了型", risk: "極高リスク", riskCls: "badge-danger", signs: "端末サンドボックス内にのみ存在するか、提供終了・オフライン化されたアプリ。", action: "元データを PC・クラウドへ書き出すか、周辺機器本体へ戻す。不可ならスクショ／録画で保全。", restore: "未書き出し分はクリーン環境へ戻せないため「復元不可」またはオフライン保管として記録。" },
+          { name: "5. 独自アカウント／引き継ぎコード型", risk: "中リスク", riskCls: "badge-warn", signs: "OS 同期ではなく、独自IDやワンタイム引き継ぎコードで移行するタイプ。", action: "ゲスト状態ではないことを確認し、ID・引き継ぎコードをオフライン保管（AI への貼付厳禁）。", restore: "バッチ 6。上書き防止のため新規開始前にログイン／復元を実施。" },
+          { name: "6. USB FileSharing 対応型", risk: "中リスク（救出可）", riskCls: "badge-accent", signs: "UIFileSharingEnabled=True を宣言し、Finder／pymobiledevice3 で Documents/ にアクセス可能。", action: "iphone-filesharing-transfer で抽出・階層と件数検証を行い、ローカル控えを保持。", restore: "バッチ 4。再インストール後に一度起動し、パス確認と承認後に書き戻し。" }
+        ]
+      }
+    };
+
+    let state = { lang: "zh-Hant", stage: 0, filter: "all", cat: 0, versionData: null };
+
+    function detectInitialLang() {
+      const urlLang = new URLSearchParams(window.location.search).get("lang");
+      if (urlLang && SUPPORTED_LANGS.includes(urlLang)) return urlLang;
+      const saved = localStorage.getItem("icr-lang");
+      if (saved && SUPPORTED_LANGS.includes(saved)) return saved;
+      const langs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ""];
+      for (const raw of langs) {
+        const l = raw.toLowerCase();
+        if (l.startsWith("zh-cn") || l.startsWith("zh-sg") || l.includes("hans")) return "zh-Hans";
+        if (l.startsWith("zh")) return "zh-Hant";
+        if (l.startsWith("ja")) return "ja";
+        if (l.startsWith("en")) return "en";
+      }
+      return "zh-Hant";
+    }
+
+    function getPath(obj, path) {
+      return path.split(".").reduce((acc, k) => (acc ? acc[k] : undefined), obj);
+    }
+
+    function updateVersionUI() {
+      const t = I18N[state.lang];
+      const v = state.versionData;
+      const iosVer = v?.latest_ios || "27.3.1";
+      const count = v?.supported_iphone_count ?? 35;
+      document.getElementById("nav-version").innerHTML = `<span class="dot"></span>iOS ${iosVer}`;
+      document.getElementById("hero-ios").textContent = `iOS ${iosVer}`;
+      document.getElementById("hero-ios-sub").textContent = t.stats.s3l(count);
+      document.getElementById("v-ios").textContent = `iOS ${iosVer}${v?.latest_ios_build ? ` (Build ${v.latest_ios_build})` : " (Build 24C101)"}`;
+      document.getElementById("v-posted").textContent = v?.latest_ios_posting_date || "2026-12-21";
+      document.getElementById("v-devices").textContent = state.lang === "zh-Hant" && v?.supported_iphone_summary ? v.supported_iphone_summary : t.version.defaultDevices;
+      document.getElementById("v-count").textContent = String(count);
+      document.getElementById("v-verified").textContent = v?.last_verified || "2026-12-26";
+    }
+
+    function renderStepper() {
+      const t = I18N[state.lang];
+      const stepper = document.getElementById("stepper");
+      stepper.innerHTML = t.stages.map((s, i) => `
+        <button class="step-btn${i === state.stage ? " active" : ""}" role="tab" aria-selected="${i === state.stage}" data-stage="${i}">
+          <div class="step-num">${t.workflow.stagePrefix} ${i + 1}</div>
+          <div class="step-title">${s.short}</div>
+        </button>
+      `).join("");
+      stepper.querySelectorAll(".step-btn").forEach(btn => btn.addEventListener("click", () => {
+        state.stage = Number(btn.dataset.stage);
+        renderStepper();
+      }));
+      const s = t.stages[state.stage];
+      document.getElementById("step-panel").innerHTML = `
+        <div class="step-panel-grid">
+          <div>
+            <span class="badge badge-accent" style="margin-bottom:10px;">${t.workflow.skillLabel}${s.skill}</span>
+            <h3>${s.title}</h3>
+            <p>${s.desc}</p>
+            <div style="margin-top:16px;">
+              <a class="btn btn-secondary btn-sm" href="${REPO_BLOB}skills/${s.skill}/SKILL.md" target="_blank" rel="noopener">${t.workflow.readSkill(s.skill)}</a>
+            </div>
+          </div>
+          <ul class="check-list">
+            ${s.checks.map(c => `<li><span class="check-mark">✓</span><span>${c}</span></li>`).join("")}
+          </ul>
+        </div>
+      `;
+    }
+
+    function renderSkills() {
+      const t = I18N[state.lang];
+      const tabsEl = document.getElementById("skill-tabs");
+      const order = ["all", "pre", "transfer", "post"];
+      tabsEl.innerHTML = order.map(k => `<button class="tab${state.filter === k ? " active" : ""}" data-filter="${k}">${t.skills.filters[k]}</button>`).join("");
+      tabsEl.querySelectorAll(".tab").forEach(tab => tab.addEventListener("click", () => {
+        state.filter = tab.dataset.filter;
+        renderSkills();
+      }));
+      const list = state.filter === "all" ? t.skillCards : t.skillCards.filter(s => s.group === state.filter);
+      document.getElementById("skills-grid").innerHTML = list.map(s => `
+        <article class="card">
+          <div class="card-top">
+            <span class="badge ${s.badgeCls}">${s.badge}</span>
+            <span class="card-id">SKILL.md</span>
+          </div>
+          <h3>${s.title}</h3>
+          <p>${s.desc}</p>
+          <div class="card-footer">
+            <code>${s.id}</code>
+            <a href="${REPO_BLOB}${s.path}" target="_blank" rel="noopener">${t.skills.open}</a>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function renderCategories() {
+      const t = I18N[state.lang];
+      const catList = document.getElementById("cat-list");
+      catList.innerHTML = t.categories.map((c, i) => `
+        <button class="cat-btn${i === state.cat ? " active" : ""}" role="tab" aria-selected="${i === state.cat}" data-cat="${i}">
+          <span>${c.name}</span>
+          <span class="badge ${c.riskCls}">${c.risk}</span>
+        </button>
+      `).join("");
+      catList.querySelectorAll(".cat-btn").forEach(btn => btn.addEventListener("click", () => {
+        state.cat = Number(btn.dataset.cat);
+        renderCategories();
+      }));
+      const c = t.categories[state.cat];
+      document.getElementById("cat-detail").innerHTML = `
+        <span class="badge ${c.riskCls}">${c.risk}</span>
+        <h3>${c.name}</h3>
+        <div class="detail-block" style="margin-top:10px;">
+          <div class="detail-label">${t.classifier.lSigns}</div>
+          <p style="margin:0;color:var(--text-muted);font-size:0.94rem;">${c.signs}</p>
+        </div>
+        <div class="detail-block">
+          <div class="detail-label">${t.classifier.lAction}</div>
+          <p style="margin:0;font-size:0.94rem;">${c.action}</p>
+        </div>
+        <div class="detail-block">
+          <div class="detail-label">${t.classifier.lRestore}</div>
+          <p style="margin:0;color:var(--text-muted);font-size:0.94rem;">${c.restore}</p>
+        </div>
+      `;
+    }
+
+    function renderTiers() {
+      const t = I18N[state.lang];
+      document.getElementById("tiers").innerHTML = t.restore.tiers.map(tier => `
+        <div class="tier-card ${tier.cls}">
+          <span class="badge ${tier.bCls}">${tier.badge}</span>
+          <h3>${tier.title}</h3>
+          <ul>${tier.items.map(i => `<li>${i}</li>`).join("")}</ul>
+        </div>
+      `).join("");
+    }
+
+    function applyLang(lang, updateUrl = false) {
+      if (!SUPPORTED_LANGS.includes(lang)) lang = "zh-Hant";
+      state.lang = lang;
+      const t = I18N[lang];
+      document.documentElement.lang = lang;
+      document.title = t.metaTitle;
+      const metaDesc = document.querySelector('meta[name="description"]');
+      if (metaDesc) metaDesc.setAttribute("content", t.metaDesc);
+      document.getElementById("lang-select").value = lang;
+      const themeBtn = document.getElementById("theme-toggle");
+      themeBtn.setAttribute("aria-label", t.themeLabel);
+      themeBtn.setAttribute("title", t.themeLabel);
+
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const val = getPath(t, el.dataset.i18n);
+        if (typeof val === "string") el.textContent = val;
+      });
+      document.querySelectorAll("[data-i18n-html]").forEach(el => {
+        const val = getPath(t, el.dataset.i18nHtml);
+        if (typeof val === "string") el.innerHTML = val;
+      });
+      document.querySelectorAll(".copy-btn").forEach(btn => {
+        btn.textContent = t.snippets.copy;
+      });
+
+      renderStepper();
+      renderSkills();
+      renderCategories();
+      renderTiers();
+      updateVersionUI();
+
+      localStorage.setItem("icr-lang", lang);
+      if (updateUrl && (location.protocol === "http:" || location.protocol === "https:")) {
+        const url = new URL(location.href);
+        url.searchParams.set("lang", lang);
+        history.replaceState(null, "", url.toString());
+      }
+    }
+
+    document.getElementById("lang-select").addEventListener("change", (e) => applyLang(e.target.value, true));
+
+    document.querySelectorAll(".copy-btn").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        const el = document.getElementById(btn.dataset.copy);
+        if (!el) return;
+        const t = I18N[state.lang];
+        try {
+          await navigator.clipboard.writeText(el.innerText);
+          btn.textContent = t.snippets.copied;
+          setTimeout(() => btn.textContent = I18N[state.lang].snippets.copy, 1400);
+        } catch {
+          btn.textContent = t.snippets.copyFail;
+        }
+      });
+    });
+
+    const themeBtn = document.getElementById("theme-toggle");
+    const savedTheme = localStorage.getItem("icr-theme");
+    if (savedTheme === "dark" || savedTheme === "light") {
+      document.documentElement.setAttribute("data-theme", savedTheme);
+    }
+    themeBtn.addEventListener("click", () => {
+      const current = document.documentElement.getAttribute("data-theme");
+      const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+      const isDark = current ? current === "dark" : prefersDark;
+      const next = isDark ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      localStorage.setItem("icr-theme", next);
+    });
+
+    applyLang(detectInitialLang(), false);
+
+    fetch("./VERSION-BASELINE.json")
+      .then(r => r.ok ? r.json() : null)
+      .then(v => {
+        if (!v || !v.latest_ios) return;
+        state.versionData = v;
+        updateVersionUI();
+      })
+      .catch(() => {});
+  </script>
+</body>
+</html>

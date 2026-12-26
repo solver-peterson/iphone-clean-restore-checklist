@@ -45,6 +45,7 @@
 | [skills/iphone-filesharing-transfer/SKILL.md](./skills/iphone-filesharing-transfer/SKILL.md) | 分類 Skill：`UIFileSharingEnabled` 安全匯出／寫回與巢狀資料夾防護 |
 | [skills/iphone-credentials-and-wallet/SKILL.md](./skills/iphone-credentials-and-wallet/SKILL.md) | 分類 Skill：驗證憑證、數位錢包交通卡／儲值卡、硬體綁定服務與跨區商店 |
 | [skills/iphone-guided-restore/SKILL.md](./skills/iphone-guided-restore/SKILL.md) | 分類 Skill：生成**回復清單（`RESTORE-MANIFEST.md`）**與選用 `iphone-control` 半自動輔助回復 |
+| [docs/index.html](./docs/index.html) | 單頁互動式介紹網站（GitHub Pages 部署來源，搭配 [pages.yml](./.github/workflows/pages.yml)） |
 | [NOTES.template.md](./NOTES.template.md) | 個人專用紀錄範本（請複製為 `NOTES.md` 並在本地填寫） |
 
 ## 核心原則（先記住這三條）
