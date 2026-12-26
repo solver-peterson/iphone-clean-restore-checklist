@@ -1,0 +1,145 @@
+name: Check Latest iOS Version
+
+on:
+  schedule:
+    # Run every Monday at 01:00 UTC (09:00 HKT)
+    - cron: '0 1 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check-ios:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Compare Apple PMV feed against VERSION-BASELINE.json
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import pathlib
+          import subprocess
+          import textwrap
+          import urllib.request
+
+          baseline_path = pathlib.Path("VERSION-BASELINE.json")
+          baseline = json.loads(baseline_path.read_text(encoding="utf-8"))
+
+          req = urllib.request.Request(
+              "https://gdmf.apple.com/v2/pmv",
+              headers={"User-Agent": "iphone-clean-restore-checklist-bot/1.0"},
+          )
+          with urllib.request.urlopen(req, timeout=20) as resp:
+              data = json.loads(resp.read().decode("utf-8"))
+
+          ios_entries = data.get("PublicAssetSets", {}).get("iOS", [])
+          iphone_entries = [
+              entry
+              for entry in ios_entries
+              if any(d.startswith("iPhone") for d in entry.get("SupportedDevices", []))
+          ]
+          if not iphone_entries:
+              raise SystemExit("No iPhone entries found in Apple PMV feed.")
+
+          def ver_tuple(v: str) -> tuple[int, ...]:
+              parts = []
+              for p in v.split("."):
+                  if p.isdigit():
+                      parts.append(int(p))
+                  else:
+                      break
+              return tuple(parts)
+
+          latest = max(iphone_entries, key=lambda x: ver_tuple(x.get("ProductVersion", "0")))
+          latest_ver = latest["ProductVersion"]
+          latest_date = latest.get("PostingDate", "unknown")
+          latest_major = latest_ver.split(".")[0]
+          latest_iphone_count = sum(
+              1 for d in latest.get("SupportedDevices", []) if d.startswith("iPhone")
+          )
+
+          base_ver = str(baseline["latest_ios"])
+          base_major = str(baseline["latest_major_ios"])
+          base_count = int(baseline["supported_iphone_count"])
+
+          print(f"Baseline: iOS {base_ver} (major {base_major}, {base_count} iPhone IDs)")
+          print(f"Latest:   iOS {latest_ver} (posted {latest_date}, {latest_iphone_count} iPhone IDs)")
+
+          is_major = latest_major != base_major
+          is_new_device = latest_iphone_count > base_count
+          is_newer_ver = ver_tuple(latest_ver) > ver_tuple(base_ver)
+
+          if not (is_major or is_new_device or is_newer_ver):
+              print("No new iOS version or iPhone device IDs detected.")
+              raise SystemExit(0)
+
+          if is_major or is_new_device:
+              severity = "大版本／新機型更新 — 建議完整檢視文件"
+              title = f"[版本複查] 偵測到 iOS {latest_ver}（需檢視清機清單與 Skills）"
+          else:
+              severity = "小版本更新 — 通常無須改寫內容，可視需要同步版本號"
+              title = f"[版本通知] 偵測到 iOS {latest_ver}（基準：{base_ver}）"
+
+          repo = os.environ["REPO"]
+          existing = json.loads(
+              subprocess.check_output(
+                  [
+                      "gh",
+                      "issue",
+                      "list",
+                      "--repo",
+                      repo,
+                      "--state",
+                      "open",
+                      "--search",
+                      f'in:title "iOS {latest_ver}"',
+                      "--json",
+                      "number,title",
+                  ],
+                  text=True,
+              )
+          )
+          if existing:
+              print(f"Open issue already exists for iOS {latest_ver}: #{existing[0]['number']}")
+              raise SystemExit(0)
+
+          body = textwrap.dedent(f"""\
+              偵測到 Apple 官方釋出新的 iOS／iPhone 版本基準資訊（來源：`https://gdmf.apple.com/v2/pmv`）。
+
+              - **類型**：{severity}
+              - **倉庫目前基準**：`iOS {base_ver}`（`{base_count}` 個 iPhone 機型識別碼）
+              - **官方最新偵測**：`iOS {latest_ver}`（釋出日期：`{latest_date}`，`{latest_iphone_count}` 個 iPhone 機型識別碼）
+
+              ### 建議複查項目
+              - [ ] 更新 `VERSION-BASELINE.json` 與 `README.md` 的適用版本基準與驗證日期
+              - [ ] 確認是否需要調整內容（**小版本通常不需改寫**）：
+                - [ ] iOS 設定路徑名稱是否異動（iCloud、銀包、失竊裝置保護、eSIM、VPN 與裝置管理）
+                - [ ] Finder／Apple Devices 加密備份流程與 `Status.plist` 欄位是否不變
+                - [ ] `pymobiledevice3`（`UIFileSharingEnabled`／`afc`／`pull`／`push`）是否需升級或出現新行為
+                - [ ] 若為新 iPhone 發表：更新 `supported_iphone_summary` 與有鎖機／新硬體提醒
+              """)
+
+          subprocess.check_call(
+              [
+                  "gh",
+                  "issue",
+                  "create",
+                  "--repo",
+                  repo,
+                  "--title",
+                  title,
+                  "--body",
+                  body,
+              ]
+          )
+          print(f"Created issue: {title}")
+          PY

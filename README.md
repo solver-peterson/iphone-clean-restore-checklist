@@ -5,11 +5,31 @@
 > [!WARNING]
 > **公開版本提醒**：若你 Fork 或 Clone 本倉庫作個人紀錄，**切勿**將真實密碼、備份加密密碼、2FA 救援碼、錢包助記詞、遊戲引繼碼、Apple 帳號、手機序號或個人資料庫提交（commit）到公開倉庫。`.gitignore` 已預設排除 `NOTES.md` 與常見備份／資料庫副檔名。
 
-## 適用情境
+## 適用情境與目前版本基準
 
-- 升級／測試版系統後出現異常，想排除舊設定與升級殘留
-- 裝置長期使用後累積大量快取與雜亂 App，想重設為乾淨系統
-- 希望改採「iCloud 同步 + 個別 App 獨立備份」，避免日後被全機備份的 iOS 版本號鎖定
+- **目前適用最新基準**：**iOS 27.3.1**（Build `24C101`，2026-12-21 釋出；最後核對日期：`2026-12-26`，機器可讀來源見 [VERSION-BASELINE.json](./VERSION-BASELINE.json)）
+- **支援機型範圍**：**iPhone 11／iPhone SE（第 2 代）起至 iPhone 18 Pro／iPhone 18 Pro Max／iPhone Duo**（共 35 個 iPhone 機型識別碼）
+- 適用狀況：
+  - 升級／測試版系統後出現異常，想排除舊設定與升級殘留
+  - 裝置長期使用後累積大量快取與雜亂 App，想重設為乾淨系統
+  - 希望改採「iCloud 同步 + 個別 App 獨立備份」，避免日後被全機備份的 iOS 版本號鎖定
+
+### 每次 iOS 更新都要改寫文件嗎？
+
+**不需要每個小版本都改寫。** 本專案與 `skills/` 以「通用資料儲存分類與安全原則」為核心：
+
+| 更新類型 | 是否需要更新文件 | 建議檢查重點 |
+|---|---|---|
+| **小版本／安全更新**（如 `27.3.x`） | 通常**不需要** | 僅在變更影響備份、還原、`Status.plist`、eSIM 或銀包行為時調整 |
+| **大版本更新／新機發表**（如 `27 → 28`） | **建議每年檢視 1 次** | 設定路徑名稱、加密備份協議、失竊裝置保護、新機型範圍與 `pymobiledevice3` 相容性 |
+| **工具重大更新**（`pymobiledevice3`／`iphone-control`） | 視需要更新 | 指令參數或巢狀資料夾行為是否有變動 |
+
+### 自動版本更新提醒
+
+本倉庫已內建 GitHub Actions 工作流 [.github/workflows/check-ios-version.yml](./.github/workflows/check-ios-version.yml)：
+- 每週一自動查詢 Apple 官方公開 JSON（`https://gdmf.apple.com/v2/pmv`），並與 [VERSION-BASELINE.json](./VERSION-BASELINE.json) 比對最新 `iPhone` 適用版本與支援機型數。
+- 若偵測到新 iOS 版本或新 iPhone 機型識別碼，會自動建立 GitHub Issue（避免重複開單），區分「大版本／新機型完整複查」與「小版本通知」。
+- 在 GitHub 倉庫右上角開啟 **Watch → All Activity（或 Issues）**，即可直接收到通知；亦可隨時在 Actions 頁手動執行。
 
 ## 目錄導覽
 

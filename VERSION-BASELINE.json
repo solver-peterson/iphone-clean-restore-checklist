@@ -1,0 +1,10 @@
+{
+  "latest_ios": "27.3.1",
+  "latest_ios_build": "24C101",
+  "latest_ios_posting_date": "2026-12-21",
+  "latest_major_ios": "27",
+  "supported_iphone_count": 35,
+  "supported_iphone_summary": "iPhone 11 / iPhone SE (第 2 代) 起至 iPhone 18 Pro / iPhone 18 Pro Max / iPhone Duo",
+  "last_verified": "2026-12-26",
+  "source": "https://gdmf.apple.com/v2/pmv"
+}

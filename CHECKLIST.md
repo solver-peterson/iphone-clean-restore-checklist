@@ -1,5 +1,6 @@
 # iPhone 刪機與乾淨重灌完整清單
 
+> **適用版本基準**：iOS 27.3.1（最後核對 `2026-12-26`，詳見 [VERSION-BASELINE.json](./VERSION-BASELINE.json)；小版本通常無須改寫本清單，大版本每年檢視一次即可）。  
 > 建議搭配 [NOTES.template.md](./NOTES.template.md) 複製為本機 `NOTES.md` 記錄你的個人狀態。  
 > 每完成一項再勾選；**任何高風險項目尚未確認前，請勿按下「抹掉所有內容和設定」或「回復 iPhone」。**
 

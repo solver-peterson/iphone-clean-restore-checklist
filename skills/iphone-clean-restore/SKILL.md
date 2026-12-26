@@ -93,6 +93,8 @@ AI Agent **嚴禁**執行、自動化或建議透過未經公證工具執行下�
 
 ---
 
+> **版本基準與維護原則**：本組 Skills 最後核對基準為倉庫根目錄 [VERSION-BASELINE.json](../../VERSION-BASELINE.json)（目前 `iOS 27.3.1`，涵蓋 `iPhone 11 / SE 第 2 代` 至 `iPhone 18` 系列）。**小版本更新通常不需改寫規則**；若使用者裝置已升級至更新的 **iOS 大版本**，請主動提醒核對系統設定路徑與 `pymobiledevice3` 相容性。
+
 ## 四、開源衛生與授權
 
 - 本組 Skills 採用 **MIT License**，完全通用且不含任何個人帳號、裝置識別碼、特定私人 App 清單或硬編碼本機路徑。
