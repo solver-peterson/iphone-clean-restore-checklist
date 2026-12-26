@@ -1,0 +1,24 @@
+# Personal notes (never commit private checklists or backups)
+NOTES.md
+*.local.md
+
+# Backups and app databases
+*.backup
+*.ipsw
+*.realm
+*.realm.lock
+*.sqlite
+*.sqlite3
+*.db
+*.plist
+*.sav
+*.dsv
+backup/
+backups/
+
+# OS and editor artifacts
+.DS_Store
+Thumbs.db
+*.swp
+.vscode/
+.idea/
