@@ -78,4 +78,4 @@ pymobiledevice3 apps pull --documents <BUNDLE_ID> /Documents/<FOLDER> ./backup/<
 pymobiledevice3 apps push --documents <BUNDLE_ID> ./backup/<APP_NAME>/<FOLDER> /Documents/<FOLDER>
 ```
 
-*(註：實際操作時請留意本地目標資料夾不要多套一層同名子目錄；寫回前可先用 `pymobiledevice3 apps afc --documents <BUNDLE_ID>` 檢查目錄結構。)*
+*(註：使用 `pymobiledevice3` 拉取與推回多層子資料夾時，請留意不同版本可能發生 **巢狀資料夾扁平化** 或 **雙層同名嵌套**（例如 `/Documents/Folder/Folder`）。建議：1) 拉取後先比對本機與裝置端的目錄層級與檔案數；2) 推回前先用 `pymobiledevice3 apps afc --documents <BUNDLE_ID>` 檢查目標路徑，必要時先做小資料夾測試；3) 確認完全還原成功前，保留本機冷備份副本切勿刪除。)*

@@ -1,5 +1,6 @@
-# Personal notes (never commit private checklists or backups)
+# Personal notes and restore manifests (never commit private checklists or backups)
 NOTES.md
+RESTORE-MANIFEST.md
 *.local.md
 
 # Backups and app databases
